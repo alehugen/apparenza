@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { authRoutes, resolveAccess, useAuthStore } from '@/modules/auth'
+import { salesRoutes } from '@/modules/comercial'
 import { financeRoutes } from '@/modules/financeiro'
 import { trackNavigation } from './navigationState'
 
@@ -9,6 +10,7 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
     routes: [
       ...authRoutes,
       ...financeRoutes,
+      ...salesRoutes,
       { path: '/', name: 'home', component: () => import('../pages/HomePage.vue'), meta: { title: 'Início' } },
       {
         path: '/:pathMatch(.*)*',
