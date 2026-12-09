@@ -93,9 +93,12 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 | `Tooltip` | shadcn-vue | Precisa de um `TooltipProvider` acima (o layout e os gráficos já têm) |
 | `PageSkeleton` | próprio | Skeleton de página, mostrado quando a navegação passa de 150ms |
 | `StatTile` | próprio | Indicador: rótulo, valor, legenda e variação (`higherIsBetter` define a cor); `hero` para o número principal da tela |
-| `ChartCard` | próprio | Card de gráfico com título e a alternância "Ver como tabela" (slot `table`) |
-| `RankedBars` | próprio | Barras horizontais ranqueadas, série única, valor na ponta e detalhe no tooltip |
-| `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda |
+| `ChartCard` | próprio | Card de gráfico com título, a alternância "Ver como tabela" (slot `table`) e ações no cabeçalho (slot `actions`) |
+| `RankedBars` | próprio | Barras horizontais ranqueadas, série única, valor na ponta e detalhe no tooltip; `highlight` faz a ênfase (um em vinho, o resto em cinza) e `selectable` torna as linhas clicáveis |
+| `ColumnChart` | próprio (Unovis) | Colunas de série única com tooltip; recebe os pontos já com os textos (`ColumnDatum`) |
+| `PeriodPicker` | próprio | Mês de referência com anterior/próximo; não passa do mês atual |
+| `Select`, `ToggleGroup` | shadcn-vue | Com altura de toque no celular; o `ToggleGroup` serve para alternar a visão de um gráfico (ex.: dia/semana) |
+| `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda, que se ajusta à largura do card |
 
 Para adicionar um componente do shadcn-vue: `npx shadcn-vue@latest add <nome>`. Ele vai para `src/shared/ui` e já usa Phosphor.
 

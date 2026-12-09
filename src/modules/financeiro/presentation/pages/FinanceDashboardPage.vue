@@ -2,21 +2,20 @@
 import { PhArrowClockwise, PhFlask, PhWarningCircle } from '@phosphor-icons/vue'
 import { computed, onMounted } from 'vue'
 import { change } from '../../domain/financeSummary'
-import { previousPeriod, type Period } from '../../domain/period'
-import { formatCurrency, formatInteger, formatMultiplier, formatPercent } from '@/shared/lib/format'
+import { previousPeriod, type Period } from '@/shared/domain/period'
+import { formatCurrency, formatInteger, formatLongDate, formatMultiplier, formatPercent } from '@/shared/lib/format'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { ColumnChart, dayLabel, dayTicks } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
 import { RankedBars } from '@/shared/ui/ranked-bars'
 import { SegmentedBar } from '@/shared/ui/segmented-bar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { StatTile } from '@/shared/ui/stat-tile'
 import { isFinanceDemo, useFinanceStore } from '../..'
-import DailyRevenueChart from '../components/DailyRevenueChart.vue'
-import { dayLabel } from '../components/dailyChart'
-import PeriodPicker from '../components/PeriodPicker.vue'
+import { PeriodPicker } from '@/shared/ui/period-picker'
 import { compositionLabels } from '../compositionLabels'
 
 const store = useFinanceStore()
@@ -55,6 +54,17 @@ const compositionParts = computed(() =>
     ...compositionLabels[part.key],
   })),
 )
+
+const dailyColumns = computed(() =>
+  (overview.value?.daily ?? []).map((day) => ({
+    tick: dayLabel(day.date),
+    value: day.revenue,
+    title: day.sales > 0 ? formatCurrency(day.revenue) : 'Sem vendas',
+    subtitle: formatLongDate(day.date),
+    detail: day.sales > 0 ? `${formatInteger(day.sales)} vendas` : undefined,
+  })),
+)
+const formatAxisCurrency = (value: number) => formatCurrency(value, { compact: true })
 
 const channelRows = computed(() =>
   (overview.value?.channels ?? []).map((channel) => ({
@@ -215,7 +225,12 @@ const channelRows = computed(() =>
             title="Faturamento por dia"
             description="Soma das vendas de cada dia. Passe o mouse para ver o valor."
           >
-            <DailyRevenueChart :days="overview.daily" />
+            <ColumnChart
+              :data="dailyColumns"
+              :ticks="dayTicks(dailyColumns.length)"
+              :format-axis="formatAxisCurrency"
+              label="Gráfico de colunas do faturamento por dia. Os valores estão em Ver como tabela."
+            />
             <template #table>
               <table class="w-full text-sm">
                 <thead class="text-left text-muted-foreground">

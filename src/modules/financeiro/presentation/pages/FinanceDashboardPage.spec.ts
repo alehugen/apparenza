@@ -11,7 +11,7 @@ async function setup() {
     routes: [{ path: '/', name: 'home', component: { render: () => null } }],
   })
   const wrapper = mount(FinanceDashboardPage, {
-    global: { plugins: [pinia, router], stubs: { DailyRevenueChart: true } },
+    global: { plugins: [pinia, router], stubs: { ColumnChart: true } },
   })
   await vi.waitFor(() => expect(wrapper.find('[data-test="hero"]').exists()).toBe(true), { timeout: 4000 })
   await flushPromises()

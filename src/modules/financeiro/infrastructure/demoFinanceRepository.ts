@@ -1,6 +1,7 @@
 import { ok } from '@/shared/domain/result'
+import { seededRandom } from '@/shared/lib/seededRandom'
 import type { FinanceRepository } from '../domain/financeRepository'
-import { comparePeriods, daysOf, periodKey, periodOf, type Period } from '../domain/period'
+import { comparePeriods, daysOf, periodKey, periodOf, type Period } from '@/shared/domain/period'
 import type { SaleItem } from '../domain/saleItem'
 
 /** Participação de cada canal nas vendas, medida nos relatórios de novembro/2026. */
@@ -19,18 +20,6 @@ const CHANNELS: [string, number][] = [
 ]
 const CHANNEL_TOTAL = CHANNELS.reduce((sum, [, weight]) => sum + weight, 0)
 const SALES_PER_WEEKDAY = 112
-
-/** Gerador pseudoaleatório com semente (mulberry32): o mesmo mês gera sempre os mesmos dados. */
-function seededRandom(seed: number) {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let t = state
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 const cents = (value: number) => Math.round(value * 100) / 100
 

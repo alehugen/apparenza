@@ -30,19 +30,22 @@ const showTable = ref(false)
           {{ description }}
         </p>
       </div>
-      <Button
-        data-test="toggle-view"
-        variant="ghost"
-        class="-mr-2 text-muted-foreground"
-        :aria-pressed="showTable"
-        @click="showTable = !showTable"
-      >
-        <component
-          :is="showTable ? PhChartBar : PhTable"
-          aria-hidden="true"
-        />
-        {{ showTable ? 'Ver gráfico' : 'Ver como tabela' }}
-      </Button>
+      <div class="flex flex-wrap items-center gap-2">
+        <slot name="actions" />
+        <Button
+          data-test="toggle-view"
+          variant="ghost"
+          class="-mr-2 text-muted-foreground"
+          :aria-pressed="showTable"
+          @click="showTable = !showTable"
+        >
+          <component
+            :is="showTable ? PhChartBar : PhTable"
+            aria-hidden="true"
+          />
+          {{ showTable ? 'Ver gráfico' : 'Ver como tabela' }}
+        </Button>
+      </div>
     </header>
     <div class="mt-5">
       <div

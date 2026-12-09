@@ -24,4 +24,23 @@ describe('RankedBars', () => {
 
     expect(wrapper.findAll('li')[1]!.attributes('aria-label')).toBe('Balcão: 6%, R$ 40 mil · 180 vendas')
   })
+
+  it('em ênfase, só a linha destacada usa a cor da série', () => {
+    const wrapper = mount(RankedBars, { props: { rows, label: 'Vendas', highlight: 'Balcão' } })
+    const bars = wrapper.findAll('[data-test="bar"]')
+
+    expect(bars[0]!.classes()).toContain('bg-chart-muted')
+    expect(bars[1]!.classes()).toContain('bg-chart-1')
+  })
+
+  it('selecionável: clicar ou apertar Enter numa linha avisa qual foi', async () => {
+    const wrapper = mount(RankedBars, { props: { rows: rows.map((row, index) => ({ ...row, key: index + 1 })), label: 'Vendas', selectable: true } })
+    const items = wrapper.findAll('li')
+
+    expect(items[0]!.attributes('role')).toBe('button')
+    await items[0]!.trigger('click')
+    await items[1]!.trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.emitted('select')).toEqual([[1], [2]])
+  })
 })

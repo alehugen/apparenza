@@ -50,6 +50,15 @@ describe('router', () => {
     expect(document.title).toBe('Entrar – Apparenza Hub')
   })
 
+  it('o Comercial abre para os dois papéis', async () => {
+    const router = await setup()
+    await useAuthStore().login({ email: operacional.email, password: operacional.password })
+
+    await router.push('/comercial')
+
+    expect(router.currentRoute.value.name).toBe('sales')
+  })
+
   it('o Financeiro abre para admin e é bloqueado para o operacional', async () => {
     const router = await setup()
     await useAuthStore().login({ email: admin.email, password: admin.password })

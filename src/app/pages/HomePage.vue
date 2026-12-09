@@ -24,7 +24,12 @@ const modules: ModuleEntry[] = [
     roles: ['admin'],
   },
   { name: 'Produção', summary: 'Estoque e capacidade de produção do laboratório.', icon: PhFlask },
-  { name: 'Comercial', summary: 'Vendas por vendedor, por dia, semana e mês.', icon: PhChartLineUp },
+  {
+    name: 'Comercial',
+    summary: 'Vendas por vendedor, por dia e por semana, com exportação.',
+    icon: PhChartLineUp,
+    route: 'sales',
+  },
 ]
 
 const auth = useAuthStore()

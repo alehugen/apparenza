@@ -34,7 +34,8 @@ const describe = (part: SegmentedBarPart) => `${part.label}: ${formatPercent(par
 
 <template>
   <TooltipProvider :delay-duration="100">
-    <div>
+    <!-- A legenda se adapta à largura do card (container query), não à da tela. -->
+    <div class="@container">
       <div
         role="group"
         :aria-label="label"
@@ -68,7 +69,7 @@ const describe = (part: SegmentedBarPart) => `${part.label}: ${formatPercent(par
 
       <ul
         data-test="legend"
-        class="mt-5 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2"
+        class="mt-5 grid gap-x-6 gap-y-2.5 text-sm @md:grid-cols-2"
       >
         <li
           v-for="part in parts"
@@ -82,11 +83,12 @@ const describe = (part: SegmentedBarPart) => `${part.label}: ${formatPercent(par
           />
           <span
             data-test="legend-label"
-            class="text-foreground"
+            class="min-w-0 flex-1 truncate text-foreground"
+            :title="part.label"
           >{{ part.label }}</span>
           <span
             data-test="legend-amount"
-            class="ml-auto text-muted-foreground tabular-nums"
+            class="shrink-0 text-muted-foreground tabular-nums whitespace-nowrap"
           >{{ part.amount }}</span>
         </li>
       </ul>

@@ -10,7 +10,7 @@ import {
   type DailyRevenue,
   type FinanceSummary,
 } from '../domain/financeSummary'
-import { previousPeriod, type Period } from '../domain/period'
+import { previousPeriod, type Period } from '@/shared/domain/period'
 
 export interface FinanceOverview {
   period: Period

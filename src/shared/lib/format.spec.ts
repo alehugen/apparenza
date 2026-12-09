@@ -1,4 +1,11 @@
-import { formatCurrency, formatInteger, formatMultiplier, formatPercent, formatSignedPercent } from './format'
+import {
+  formatCurrency,
+  formatInteger,
+  formatLongDate,
+  formatMultiplier,
+  formatPercent,
+  formatSignedPercent,
+} from './format'
 
 // Intl usa espaço não separável entre "R$" e o número.
 const clean = (value: string) => value.replace(/ /g, ' ')
@@ -28,6 +35,10 @@ describe('format', () => {
     expect(formatSignedPercent(0.042)).toBe('+4,2%')
     expect(formatSignedPercent(-0.1)).toBe('−10,0%')
     expect(formatSignedPercent(0)).toBe('0,0%')
+  })
+
+  it('formata datas AAAA-MM-DD por extenso, sem virar o dia pelo fuso', () => {
+    expect(formatLongDate('2026-11-03')).toBe('terça-feira, 3 de novembro')
   })
 
   it('formata markup como multiplicador', () => {
