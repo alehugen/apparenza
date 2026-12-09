@@ -58,6 +58,10 @@ Paleta categórica, validada com o `validate_palette.js` da skill contra `--card
 - Barras: no máximo 24px de espessura, ponta arredondada `rounded-mark` (4px), base reta, 2px de espaço entre partes.
 - Ao recarregar dados, o painel anterior fica esmaecido; skeleton só na primeira carga.
 
+## Relatórios em PDF
+
+`shared/lib/pdf` desenha o relatório em vetor com jsPDF, carregado só no clique em "Exportar PDF". O PDF é sempre no tema claro, com as mesmas cores dos gráficos (`renderReport.ts` repete os hex de `themes.css`; mantenha os dois iguais). Cada módulo monta um `PdfReport` (indicadores, colunas, barras, barra segmentada e tabelas) a partir das mesmas funções que alimentam a tela. Dados simulados saem com o aviso de demonstração.
+
 ## Tipografia
 
 - Títulos (`h1` a `h3` e a classe `font-heading`): Georgia, como no site.
@@ -97,6 +101,7 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 | `RankedBars` | próprio | Barras horizontais ranqueadas, série única, valor na ponta e detalhe no tooltip; `highlight` faz a ênfase (um em vinho, o resto em cinza) e `selectable` torna as linhas clicáveis |
 | `ColumnChart` | próprio (Unovis) | Colunas de série única com tooltip; recebe os pontos já com os textos (`ColumnDatum`) |
 | `PeriodPicker` | próprio | Mês de referência com anterior/próximo; não passa do mês atual |
+| `PageTabs` | próprio | Abas das seções de um módulo (ex.: Painel e Agenda no Financeiro) |
 | `Select`, `ToggleGroup` | shadcn-vue | Com altura de toque no celular; o `ToggleGroup` serve para alternar a visão de um gráfico (ex.: dia/semana) |
 | `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda, que se ajusta à largura do card |
 
