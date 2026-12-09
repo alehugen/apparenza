@@ -1,13 +1,124 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Hub interno da Apparenza Farmácia de Manipulação" />
+    <meta name="theme-color" content="#fbf8f3" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>apparenza</title>
+    <title>Apparenza Hub</title>
+    <script>
+      // Anti-flash: aplica o tema salvo antes do app montar. Espelha useTheme e themes.ts.
+      ;(function () {
+        try {
+          var choice = localStorage.getItem('apparenza:theme') || 'system'
+          var system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          var id = choice === 'system' ? system : choice
+          var html = document.documentElement
+          html.setAttribute('data-theme', id)
+          if (id === 'dark') {
+            html.classList.add('dark')
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1a1214')
+          }
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      /* Tela de carregamento: some quando o Vue monta em #app. Cores espelham themes.css. */
+      .splash {
+        --splash-bg: #fbf8f3;
+        --splash-mark: #7f1726;
+        --splash-text: #6b5f61;
+        --splash-track: rgb(100 29 46 / 12%);
+        --splash-bar: #c4a15f;
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        background: var(--splash-bg);
+        font-family: Georgia, 'Times New Roman', serif;
+      }
+      [data-theme='dark'] .splash {
+        --splash-bg: #1a1214;
+        --splash-mark: #f4ede3;
+        --splash-text: #b8aaad;
+        --splash-track: rgb(244 237 227 / 12%);
+        --splash-bar: #d4b678;
+      }
+      [data-theme='dark'] body {
+        background: #1a1214;
+      }
+      .splash-mark {
+        width: 5.5rem;
+        height: 5.5rem;
+        color: var(--splash-mark);
+        animation: splash-breathe 2.4s ease-in-out infinite;
+      }
+      .splash-name {
+        margin: 0;
+        color: var(--splash-text);
+        font-size: 0.95rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+      .splash-track {
+        position: relative;
+        width: 8rem;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--splash-track);
+      }
+      .splash-track::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: var(--splash-bar);
+        animation: splash-slide 1.2s ease-in-out infinite;
+      }
+      .splash-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      @keyframes splash-breathe {
+        50% {
+          opacity: 0.72;
+          transform: scale(0.96);
+        }
+      }
+      @keyframes splash-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-mark,
+        .splash-track::after {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="splash" role="status">
+        <svg class="splash-mark" viewBox="0 0 263 263" fill="currentColor" aria-hidden="true"><g transform="translate(0.000000,263.000000) scale(0.100000,-0.100000)"><path d="M1238 2585 c-2 -2 -34 -5 -73 -8 -567 -44 -1050 -495 -1149 -1072 -19 -108 -14 -355 8 -460 57 -266 183 -494 375 -678 183 -176 403 -289 656 -336 138 -26 372 -23 501 7 521 121 898 515 995 1037 23 125 21 360 -5 477 -65 301 -219 554 -451 744 -193 157 -449 262 -683 279 -125 10 -172 12 -174 10z m222 -130 c14 -3 39 -8 55 -11 98 -17 284 -85 335 -122 14 -10 36 -40 50 -68 22 -43 25 -62 25 -154 0 -90 -3 -112 -24 -153 -49 -99 -168 -192 -383 -296 -164 -80 -171 -98 -82 -213 88 -114 90 -167 6 -197 -58 -21 -63 -47 -22 -108 28 -43 29 -49 14 -58 -99 -59 -105 -74 -55 -130 61 -69 63 -104 10 -171 -81 -101 -84 -168 -12 -236 42 -40 124 -73 268 -108 143 -35 179 -50 195 -80 22 -42 -15 -85 -102 -116 -68 -25 -200 -64 -233 -69 -16 -3 -41 -8 -55 -10 -14 -3 -81 -7 -150 -10 -98 -4 -144 0 -222 15 -100 21 -230 64 -305 101 -50 26 -76 71 -61 105 9 19 29 27 127 50 384 89 467 180 330 361 -50 67 -50 94 1 164 47 62 48 88 3 110 -64 32 -64 34 -32 97 17 32 27 65 24 73 -3 9 -24 22 -47 30 -48 15 -73 48 -64 84 4 14 27 54 53 88 106 143 101 156 -103 257 -229 114 -315 187 -349 297 -10 32 -21 62 -25 67 -12 13 -106 -80 -129 -127 -28 -59 -19 -88 50 -151 78 -72 188 -139 323 -197 164 -70 177 -101 92 -217 -68 -92 -67 -115 8 -152 44 -21 44 -22 34 -53 -6 -18 -18 -42 -26 -55 -11 -18 -12 -25 -2 -37 7 -8 18 -15 26 -15 40 0 51 -53 19 -90 -8 -8 -20 -28 -29 -45 -14 -28 -14 -32 16 -84 91 -158 -2 -243 -336 -311 -121 -25 -159 -25 -212 -1 -48 22 -143 125 -196 213 -66 109 -127 290 -144 433 -4 33 -7 107 -6 164 8 586 455 1074 1047 1144 42 5 265 -1 295 -8z m742 -450 c43 -29 117 -149 165 -265 144 -347 108 -751 -95 -1070 -40 -63 -119 -143 -165 -167 -38 -19 -155 -21 -242 -4 -300 61 -414 167 -325 301 16 25 30 51 30 59 0 8 -13 38 -30 68 -16 29 -30 60 -30 68 0 13 45 48 75 58 5 2 -1 20 -13 41 -33 56 -29 80 18 101 22 10 42 27 46 37 6 19 -12 77 -27 88 -19 14 -69 107 -69 130 0 42 18 56 139 109 141 62 232 116 299 176 61 55 87 96 96 150 25 145 53 171 128 120z"/></g></svg>
+        <p class="splash-name">Apparenza Hub</p>
+        <span class="splash-track" aria-hidden="true"></span>
+        <span class="splash-sr">Carregando…</span>
+      </div>
+    </div>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>
