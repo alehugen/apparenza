@@ -19,5 +19,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['src/**/*.spec.ts'],
+    setupFiles: ['./src/vitest.setup.ts'],
   },
 })
