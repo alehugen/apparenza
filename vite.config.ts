@@ -39,6 +39,13 @@ export default defineConfig({
       devOptions: { enabled: process.env.PWA_DEV === 'true', navigateFallback: 'index.html' },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      // Importações opcionais do jsPDF (usadas só por .html() e addSvgAsImage, que o app não chama).
+      // Sem isso, ~350 kB de código morto entrariam no precache da PWA.
+      external: ['html2canvas', 'canvg', 'dompurify'],
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
