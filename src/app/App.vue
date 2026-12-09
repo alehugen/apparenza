@@ -1,3 +1,13 @@
+<script setup lang="ts">
+import { useRoute } from 'vue-router'
+import AppLayout from './layouts/AppLayout.vue'
+
+const route = useRoute()
+</script>
+
 <template>
-  <main>Apparenza Hub</main>
+  <RouterView v-if="route.meta.layout === 'blank'" />
+  <AppLayout v-else>
+    <RouterView />
+  </AppLayout>
 </template>
