@@ -45,7 +45,7 @@ async function submit() {
         </p>
       </div>
       <p class="text-sm text-sidebar-foreground/60">
-        Uso interno · Apparenza Farmácia de Manipulação
+        Uso interno da Apparenza Farmácia de Manipulação
       </p>
     </section>
 
