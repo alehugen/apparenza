@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { authRoutes, resolveAccess, useAuthStore } from '@/modules/auth'
+import { trackNavigation } from './navigationState'
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({
@@ -16,6 +17,8 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
     ],
     scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
   })
+
+  trackNavigation(router)
 
   router.beforeEach(async (to) => {
     const auth = useAuthStore()
