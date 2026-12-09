@@ -10,7 +10,7 @@ const { needRefresh, update, dismiss } = usePwaUpdate()
   <div
     v-if="needRefresh"
     role="status"
-    class="fixed inset-x-4 bottom-20 z-40 flex flex-wrap items-center gap-3 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:max-w-sm"
+    class="fixed inset-x-4 bottom-20 z-40 flex animate-in duration-500 ease-soft fade-in slide-in-from-bottom-4 flex-wrap items-center gap-3 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:max-w-sm"
   >
     <PhArrowsClockwise
       class="size-5 shrink-0 text-primary"

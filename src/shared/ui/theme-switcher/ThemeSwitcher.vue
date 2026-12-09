@@ -29,11 +29,11 @@ function onChange(value: unknown) {
       :value="option.id"
       :aria-label="option.label"
       :title="option.label"
-      class="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-sm md:size-9"
+      class="group inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-all duration-300 ease-soft outline-none active:scale-90 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-sm md:size-9"
     >
       <component
         :is="icons[option.id] ?? PhPalette"
-        class="size-5"
+        class="size-5 transition-transform duration-500 ease-soft group-data-[state=checked]:rotate-360"
         weight="duotone"
       />
     </RadioGroupItem>
