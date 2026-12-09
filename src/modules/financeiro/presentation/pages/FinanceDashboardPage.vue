@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
 import { ColumnChart, dayLabel, dayTicks } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
+import { PageTabs } from '@/shared/ui/page-tabs'
 import { PeriodPicker } from '@/shared/ui/period-picker'
 import { RankedBars } from '@/shared/ui/ranked-bars'
 import { SegmentedBar } from '@/shared/ui/segmented-bar'
@@ -16,6 +17,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { StatTile } from '@/shared/ui/stat-tile'
 import { isFinanceDemo, useFinanceStore } from '../..'
 import { compositionLabels } from '../compositionLabels'
+import { financeTabs } from '../financeTabs'
 import {
   channelRows,
   comparedTo,
@@ -57,6 +59,10 @@ async function exportPdf() {
     <PageHeader
       title="Financeiro"
       description="Faturamento, custos e markup do mês."
+    />
+    <PageTabs
+      :tabs="financeTabs"
+      label="Seções do Financeiro"
     />
 
     <!-- Filtros numa linha só, acima de tudo o que eles afetam. -->

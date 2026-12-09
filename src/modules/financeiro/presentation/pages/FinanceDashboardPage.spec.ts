@@ -11,7 +11,11 @@ async function setup() {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', name: 'home', component: { render: () => null } }],
+    routes: [
+      { path: '/', name: 'home', component: { render: () => null } },
+      { path: '/financeiro', name: 'finance', component: { render: () => null } },
+      { path: '/financeiro/agenda', name: 'finance-payables', component: { render: () => null } },
+    ],
   })
   const wrapper = mount(FinanceDashboardPage, {
     global: { plugins: [pinia, router], stubs: { ColumnChart: true } },
