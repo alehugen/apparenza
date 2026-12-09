@@ -1,3 +1,5 @@
+import { mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
 import { useOnline } from './useOnline'
 
 function setNavigatorOnline(value: boolean) {
@@ -22,5 +24,18 @@ describe('useOnline', () => {
 
   it('compartilha o mesmo estado', () => {
     expect(useOnline()).toBe(useOnline())
+  })
+
+  it('continua acompanhando a conexão depois que o primeiro componente que o usou é desmontado', async () => {
+    vi.resetModules()
+    const { useOnline } = await import('./useOnline')
+    setNavigatorOnline(true)
+    const First = defineComponent({ setup: () => ({ online: useOnline() }), render: () => null })
+    mount(First).unmount()
+
+    setNavigatorOnline(false)
+    window.dispatchEvent(new Event('offline'))
+
+    expect(useOnline().value).toBe(false)
   })
 })
