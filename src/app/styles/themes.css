@@ -31,7 +31,9 @@
   --accent-foreground: #43101d;
   --destructive: #b42318;
   --success: #2f6b4f;
+  --success-foreground: #fbf8f3;
   --warning: #9a6a12;
+  --warning-foreground: #fbf8f3;
   --border: rgb(100 29 46 / 17%);
   --input: rgb(100 29 46 / 24%);
   --ring: #7b3043;
@@ -73,7 +75,9 @@
   --accent-foreground: #f4ede3;
   --destructive: #f0857d;
   --success: #7cc4a0;
+  --success-foreground: #1a1214;
   --warning: #e2b766;
+  --warning-foreground: #1a1214;
   --border: rgb(244 237 227 / 12%);
   --input: rgb(244 237 227 / 18%);
   --ring: #d4b678;
