@@ -51,7 +51,10 @@ async function submit() {
 
     <main class="flex items-center justify-center px-6 py-10 pt-safe pb-safe">
       <div class="w-full max-w-sm">
-        <BrandLogo class="mx-auto mb-10 h-12 text-brand md:hidden" />
+        <BrandLogo
+          align="center"
+          class="mb-10 h-12 text-brand md:hidden"
+        />
 
         <h2 class="text-2xl">
           Entrar
