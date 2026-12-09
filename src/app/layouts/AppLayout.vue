@@ -18,6 +18,11 @@ const router = useRouter()
 const { collapsed, toggle } = useSidebar()
 
 const items = computed(() => navItems.filter((item) => auth.can(item.roles)))
+// Um módulo fica marcado também nas páginas internas dele (ex.: /financeiro/agenda).
+function isCurrent(name: string) {
+  const path = router.resolve({ name }).path
+  return path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`)
+}
 const initials = computed(() =>
   (auth.user?.name ?? '')
     .split(/\s+/)
@@ -97,7 +102,7 @@ const sidebarLabel = computed(() => [
               :key="item.name"
             >
               <RouterLink
-                v-slot="{ href, navigate, isExactActive }"
+                v-slot="{ href, navigate }"
                 :to="{ name: item.name }"
                 custom
               >
@@ -105,19 +110,19 @@ const sidebarLabel = computed(() => [
                   <TooltipTrigger as-child>
                     <a
                       :href="href"
-                      :aria-current="isExactActive ? 'page' : undefined"
+                      :aria-current="isCurrent(item.name) ? 'page' : undefined"
                       :class="[sidebarItem, 'aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground']"
                       @click="navigate"
                     >
                       <span
                         class="absolute inset-y-2 left-0 w-1 origin-center rounded-full bg-sidebar-primary transition-transform duration-300 ease-soft"
-                        :class="isExactActive ? 'scale-y-100' : 'scale-y-0'"
+                        :class="isCurrent(item.name) ? 'scale-y-100' : 'scale-y-0'"
                         aria-hidden="true"
                       />
                       <component
                         :is="item.icon"
                         :class="sidebarIcon"
-                        :weight="isExactActive ? 'fill' : 'regular'"
+                        :weight="isCurrent(item.name) ? 'fill' : 'regular'"
                         aria-hidden="true"
                       />
                       <span :class="sidebarLabel">{{ item.label }}</span>
@@ -236,13 +241,13 @@ const sidebarLabel = computed(() => [
             class="flex-1"
           >
             <RouterLink
-              v-slot="{ href, navigate, isExactActive }"
+              v-slot="{ href, navigate }"
               :to="{ name: item.name }"
               custom
             >
               <a
                 :href="href"
-                :aria-current="isExactActive ? 'page' : undefined"
+                :aria-current="isCurrent(item.name) ? 'page' : undefined"
                 class="group flex h-16 flex-col items-center justify-center gap-1 text-xs text-muted-foreground outline-none aria-[current=page]:text-primary"
                 @click="navigate"
               >
@@ -252,7 +257,7 @@ const sidebarLabel = computed(() => [
                   <component
                     :is="item.icon"
                     class="size-6 transition-transform duration-200 ease-soft"
-                    :weight="isExactActive ? 'fill' : 'regular'"
+                    :weight="isCurrent(item.name) ? 'fill' : 'regular'"
                     aria-hidden="true"
                   />
                 </span>

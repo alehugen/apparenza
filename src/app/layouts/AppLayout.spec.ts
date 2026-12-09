@@ -10,13 +10,13 @@ const admin = demoAccounts[0]!
 
 enableAutoUnmount(afterEach)
 
-async function setup() {
+async function setup(path = '/') {
   localStorage.clear()
   const pinia = createPinia()
   setActivePinia(pinia)
   const router = createAppRouter(createMemoryHistory())
   await useAuthStore().login({ email: admin.email, password: admin.password })
-  await router.push('/')
+  await router.push(path)
   const wrapper = mount(AppLayout, { global: { plugins: [pinia, router] }, slots: { default: '<p>conteúdo</p>' } })
   return { wrapper, router }
 }
@@ -73,5 +73,12 @@ describe('AppLayout', () => {
     expect(wrapper.get('main').text()).not.toContain('conteúdo')
 
     navigationPending.value = false
+  })
+
+  it('marca o módulo no menu também nas páginas internas dele', async () => {
+    const { wrapper } = await setup('/financeiro/agenda')
+    const current = wrapper.get('nav[aria-label="Principal"] [aria-current="page"]')
+
+    expect(current.text()).toContain('Financeiro')
   })
 })
