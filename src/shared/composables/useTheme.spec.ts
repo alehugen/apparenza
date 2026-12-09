@@ -1,4 +1,5 @@
-import { nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { defineComponent, nextTick } from 'vue'
 
 type Listener = (event: { matches: boolean }) => void
 
@@ -130,5 +131,31 @@ describe('useTheme', () => {
     await nextTick()
 
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#1a1214')
+  })
+
+  it('continua aplicando o tema depois que o primeiro componente que o usou é desmontado', async () => {
+    const useTheme = await loadUseTheme()
+    const First = defineComponent({ setup: () => useTheme(), render: () => null })
+    mount(First).unmount()
+
+    useTheme().setTheme('dark')
+    await nextTick()
+
+    expect(html.dataset.theme).toBe('dark')
+  })
+
+  it('usa a View Transition do navegador para trocar o tema suavemente', async () => {
+    const startViewTransition = vi.fn((update: () => Promise<void>) => {
+      void update()
+    })
+    Object.assign(document, { startViewTransition })
+    const { setTheme } = (await loadUseTheme())()
+
+    setTheme('dark')
+    await nextTick()
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(html.dataset.theme).toBe('dark')
+    Reflect.deleteProperty(document, 'startViewTransition')
   })
 })
