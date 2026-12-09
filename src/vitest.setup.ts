@@ -12,3 +12,6 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList
 }
+
+// jsdom não implementa scrollTo (usado pelo scrollBehavior do router).
+window.scrollTo = () => {}

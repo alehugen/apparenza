@@ -20,5 +20,7 @@ export default defineConfig({
     globals: true,
     include: ['src/**/*.spec.ts'],
     setupFiles: ['./src/vitest.setup.ts'],
+    // Pré-empacota libs com milhares de arquivos para os testes não importarem um por um.
+    deps: { optimizer: { client: { enabled: true, include: ['@phosphor-icons/vue', 'reka-ui', '@vueuse/core'] } } },
   },
 })
