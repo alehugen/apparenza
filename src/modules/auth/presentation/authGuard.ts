@@ -17,3 +17,9 @@ export function resolveAccess(meta: AccessMeta, user: User | null, fullPath: str
   if (!user) return { name: 'login', query: { redirect: fullPath } }
   return canAccess(user, meta.roles) ? true : { name: 'home' }
 }
+
+/** Destino pós-login vindo da URL: só caminhos internos, para não virar open redirect. */
+export function safeRedirect(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return null
+  return value
+}

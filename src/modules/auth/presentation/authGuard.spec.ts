@@ -1,5 +1,5 @@
 import type { User } from '../domain/user'
-import { resolveAccess } from './authGuard'
+import { resolveAccess, safeRedirect } from './authGuard'
 
 const operacional: User = { id: '1', email: 'op@apparenza.com.br', name: 'Op', role: 'operacional' }
 
@@ -29,5 +29,16 @@ describe('resolveAccess', () => {
 
   it('papel permitido é liberado', () => {
     expect(resolveAccess({ roles: ['operacional'] }, operacional, '/estoque')).toBe(true)
+  })
+})
+
+describe('safeRedirect', () => {
+  it('aceita só caminhos internos', () => {
+    expect(safeRedirect('/financeiro?mes=11')).toBe('/financeiro?mes=11')
+    expect(safeRedirect('//evil.com')).toBeNull()
+    expect(safeRedirect('/\\evil.com')).toBeNull()
+    expect(safeRedirect('https://evil.com')).toBeNull()
+    expect(safeRedirect(['/a'])).toBeNull()
+    expect(safeRedirect(undefined)).toBeNull()
   })
 })
