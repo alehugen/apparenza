@@ -59,6 +59,44 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Movimento: curva e animações do design system. */
+@theme {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Transição entre páginas (<Transition name="page"> no RouterView). */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 200ms var(--ease-soft),
+    transform 260ms var(--ease-soft);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+/* Troca de tema (useTheme usa document.startViewTransition). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
 /* Respeita notch e barra de gestos (viewport-fit=cover). */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
@@ -96,7 +134,14 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }
