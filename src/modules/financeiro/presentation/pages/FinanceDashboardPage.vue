@@ -1,22 +1,31 @@
 <script setup lang="ts">
-import { PhArrowClockwise, PhFlask, PhWarningCircle } from '@phosphor-icons/vue'
-import { computed, onMounted } from 'vue'
-import { change } from '../../domain/financeSummary'
-import { previousPeriod, type Period } from '@/shared/domain/period'
-import { formatCurrency, formatInteger, formatLongDate, formatMultiplier, formatPercent } from '@/shared/lib/format'
+import { PhArrowClockwise, PhFilePdf, PhFlask, PhSpinnerGap, PhWarningCircle } from '@phosphor-icons/vue'
+import { computed, onMounted, ref } from 'vue'
+import { formatCurrency, formatInteger, formatMonth, formatPercent } from '@/shared/lib/format'
+import { exportReportPdf } from '@/shared/lib/pdf'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
 import { ColumnChart, dayLabel, dayTicks } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
+import { PeriodPicker } from '@/shared/ui/period-picker'
 import { RankedBars } from '@/shared/ui/ranked-bars'
 import { SegmentedBar } from '@/shared/ui/segmented-bar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { StatTile } from '@/shared/ui/stat-tile'
 import { isFinanceDemo, useFinanceStore } from '../..'
-import { PeriodPicker } from '@/shared/ui/period-picker'
 import { compositionLabels } from '../compositionLabels'
+import {
+  channelRows,
+  comparedTo,
+  compositionParts,
+  dailyColumns,
+  financeIndicators,
+  financeReport,
+  financeReportFilename,
+  formatAxisCurrency,
+} from '../financeView'
 
 const store = useFinanceStore()
 
@@ -25,55 +34,22 @@ onMounted(() => {
   if (!store.overview) void store.load()
 })
 
-const monthName = (period: Period) =>
-  new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(period.year, period.month - 1, 1))
-
 const overview = computed(() => store.overview)
 const summary = computed(() => overview.value?.summary)
-const previous = computed(() => overview.value?.previous ?? null)
-const comparedTo = computed(() => (overview.value ? monthName(previousPeriod(overview.value.period)) : ''))
 const hasSales = computed(() => (summary.value?.items ?? 0) > 0)
+const indicators = computed(() => (overview.value ? financeIndicators(overview.value) : []))
+const vs = computed(() => (overview.value ? comparedTo(overview.value) : ''))
 
-const deltas = computed(() => {
-  const now = summary.value
-  const before = previous.value
-  return {
-    revenue: now ? change(now.revenue, before?.revenue ?? null) : null,
-    markup: now?.markup && before?.markup ? change(now.markup, before.markup) : null,
-    netMargin: now ? change(now.netMargin, before?.netMargin ?? null) : null,
-    cost: now ? change(now.cost, before?.cost ?? null) : null,
-    ticket: now?.averageTicket && before?.averageTicket ? change(now.averageTicket, before.averageTicket) : null,
+const exporting = ref(false)
+async function exportPdf() {
+  if (!overview.value) return
+  exporting.value = true
+  try {
+    await exportReportPdf(financeReport(overview.value, { demo: isFinanceDemo }), financeReportFilename(overview.value.period))
+  } finally {
+    exporting.value = false
   }
-})
-
-const compositionParts = computed(() =>
-  (overview.value?.composition ?? []).map((part) => ({
-    key: part.key,
-    share: part.share,
-    amount: formatCurrency(part.value, { compact: true }),
-    ...compositionLabels[part.key],
-  })),
-)
-
-const dailyColumns = computed(() =>
-  (overview.value?.daily ?? []).map((day) => ({
-    tick: dayLabel(day.date),
-    value: day.revenue,
-    title: day.sales > 0 ? formatCurrency(day.revenue) : 'Sem vendas',
-    subtitle: formatLongDate(day.date),
-    detail: day.sales > 0 ? `${formatInteger(day.sales)} vendas` : undefined,
-  })),
-)
-const formatAxisCurrency = (value: number) => formatCurrency(value, { compact: true })
-
-const channelRows = computed(() =>
-  (overview.value?.channels ?? []).map((channel) => ({
-    label: channel.channel,
-    value: channel.revenue,
-    display: formatPercent(channel.share, channel.share < 0.01 ? 2 : 1),
-    detail: `${formatCurrency(channel.revenue)} em ${formatInteger(channel.sales)} vendas`,
-  })),
-)
+}
 </script>
 
 <template>
@@ -99,6 +75,20 @@ const channelRows = computed(() =>
         <PhFlask aria-hidden="true" />
         Dados de demonstração
       </Badge>
+      <Button
+        data-test="export-pdf"
+        variant="outline"
+        class="ml-auto"
+        :disabled="!hasSales || exporting"
+        @click="exportPdf"
+      >
+        <component
+          :is="exporting ? PhSpinnerGap : PhFilePdf"
+          :class="exporting && 'animate-spin'"
+          aria-hidden="true"
+        />
+        {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
+      </Button>
     </div>
 
     <Alert
@@ -161,7 +151,7 @@ const channelRows = computed(() =>
         class="rounded-2xl border bg-card p-8 text-center"
       >
         <h2 class="text-xl">
-          Ainda não há vendas em {{ monthName(overview.period) }}
+          Ainda não há vendas em {{ formatMonth(overview.period) }}
         </h2>
         <p class="mt-2 text-muted-foreground">
           Os números aparecem aqui assim que as primeiras vendas do mês forem registradas.
@@ -178,43 +168,18 @@ const channelRows = computed(() =>
             class="lg:border-r lg:pr-10"
           >
             <StatTile
+              v-if="indicators[0]"
               hero
-              label="Faturamento"
-              :value="formatCurrency(summary.revenue)"
-              :caption="`${formatInteger(summary.sales)} vendas e ${formatInteger(summary.items)} itens (${formatInteger(summary.formulas)} fórmulas)`"
-              :change="deltas.revenue"
-              :compared-to="comparedTo"
+              v-bind="indicators[0]"
+              :compared-to="vs"
             />
           </div>
           <div class="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
             <StatTile
-              label="Markup"
-              :value="summary.markup ? formatMultiplier(summary.markup) : '—'"
-              caption="Venda ÷ custo de matéria-prima"
-              :change="deltas.markup"
-              :compared-to="comparedTo"
-            />
-            <StatTile
-              label="Margem líquida"
-              :value="formatCurrency(summary.netMargin, { compact: true })"
-              :caption="summary.netMarginRate !== null ? `${formatPercent(summary.netMarginRate)} do faturamento` : undefined"
-              :change="deltas.netMargin"
-              :compared-to="comparedTo"
-            />
-            <StatTile
-              label="Custo de matéria-prima"
-              :value="formatCurrency(summary.cost, { compact: true })"
-              :caption="`${formatPercent(summary.cost / summary.revenue)} do faturamento`"
-              :change="deltas.cost"
-              :compared-to="comparedTo"
-              :higher-is-better="false"
-            />
-            <StatTile
-              label="Ticket médio"
-              :value="summary.averageTicket !== null ? formatCurrency(summary.averageTicket) : '—'"
-              caption="Faturamento ÷ vendas"
-              :change="deltas.ticket"
-              :compared-to="comparedTo"
+              v-for="indicator in indicators.slice(1)"
+              :key="indicator.label"
+              v-bind="indicator"
+              :compared-to="vs"
             />
           </div>
         </section>
@@ -226,8 +191,8 @@ const channelRows = computed(() =>
             description="Soma das vendas de cada dia. Passe o mouse para ver o valor."
           >
             <ColumnChart
-              :data="dailyColumns"
-              :ticks="dayTicks(dailyColumns.length)"
+              :data="dailyColumns(overview)"
+              :ticks="dayTicks(overview.daily.length)"
               :format-axis="formatAxisCurrency"
               label="Gráfico de colunas do faturamento por dia. Os valores estão em Ver como tabela."
             />
@@ -272,7 +237,7 @@ const channelRows = computed(() =>
             description="Cada parte como fração do faturamento do mês."
           >
             <SegmentedBar
-              :parts="compositionParts"
+              :parts="compositionParts(overview)"
               label="Composição do faturamento"
             />
             <p
@@ -324,7 +289,7 @@ const channelRows = computed(() =>
           description="Participação de cada canal de origem no faturamento do mês."
         >
           <RankedBars
-            :rows="channelRows"
+            :rows="channelRows(overview)"
             label="Faturamento por canal"
           />
           <template #table>
