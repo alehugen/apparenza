@@ -1,4 +1,4 @@
-import { daysOf, type Period } from './period'
+import { daysOf, type Period } from '@/shared/domain/period'
 import type { SaleItem } from './saleItem'
 
 export interface FinanceSummary {

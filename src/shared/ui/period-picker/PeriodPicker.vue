@@ -2,7 +2,7 @@
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import { Button } from '@/shared/ui/button'
-import type { Period } from '../../domain/period'
+import type { Period } from '@/shared/domain/period'
 
 const props = defineProps<{ period: Period; canGoNext: boolean }>()
 defineEmits<{ previous: []; next: [] }>()

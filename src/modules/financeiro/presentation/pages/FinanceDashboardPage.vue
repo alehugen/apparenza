@@ -2,7 +2,7 @@
 import { PhArrowClockwise, PhFlask, PhWarningCircle } from '@phosphor-icons/vue'
 import { computed, onMounted } from 'vue'
 import { change } from '../../domain/financeSummary'
-import { previousPeriod, type Period } from '../../domain/period'
+import { previousPeriod, type Period } from '@/shared/domain/period'
 import { formatCurrency, formatInteger, formatMultiplier, formatPercent } from '@/shared/lib/format'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
@@ -16,7 +16,7 @@ import { StatTile } from '@/shared/ui/stat-tile'
 import { isFinanceDemo, useFinanceStore } from '../..'
 import DailyRevenueChart from '../components/DailyRevenueChart.vue'
 import { dayLabel } from '../components/dailyChart'
-import PeriodPicker from '../components/PeriodPicker.vue'
+import { PeriodPicker } from '@/shared/ui/period-picker'
 import { compositionLabels } from '../compositionLabels'
 
 const store = useFinanceStore()

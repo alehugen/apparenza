@@ -1,5 +1,5 @@
 import type { Result } from '@/shared/domain/result'
-import type { Period } from './period'
+import type { Period } from '@/shared/domain/period'
 import type { SaleItem } from './saleItem'
 
 export type FinanceError = 'unavailable'

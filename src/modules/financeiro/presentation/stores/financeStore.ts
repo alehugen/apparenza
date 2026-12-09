@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { getFinanceOverview, type FinanceOverview } from '../../application/getFinanceOverview'
 import type { FinanceRepository } from '../../domain/financeRepository'
-import { comparePeriods, nextPeriod, periodOf, previousPeriod, type Period } from '../../domain/period'
+import { comparePeriods, nextPeriod, periodOf, previousPeriod, type Period } from '@/shared/domain/period'
 
 const ERROR_MESSAGE = 'Não foi possível carregar os dados financeiros. Tente de novo em instantes.'
 

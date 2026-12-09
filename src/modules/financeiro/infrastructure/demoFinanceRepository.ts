@@ -1,6 +1,6 @@
 import { ok } from '@/shared/domain/result'
 import type { FinanceRepository } from '../domain/financeRepository'
-import { comparePeriods, daysOf, periodKey, periodOf, type Period } from '../domain/period'
+import { comparePeriods, daysOf, periodKey, periodOf, type Period } from '@/shared/domain/period'
 import type { SaleItem } from '../domain/saleItem'
 
 /** Participação de cada canal nas vendas, medida nos relatórios de novembro/2026. */
