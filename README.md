@@ -49,7 +49,8 @@ src/
   modules/
     auth/        login, sessão, papéis e guard de rotas
     financeiro/  painel financeiro do mês (só admin), com dados de demonstração
-  shared/     domain (Result), infrastructure (cliente Supabase), ui (design system), composables
+    comercial/   vendas por vendedor, dia e semana, com exportação CSV
+  shared/     domain (Result, Period), lib (formatos, CSV), infrastructure (cliente Supabase), ui (design system), composables
 docs/design-system.md
 supabase/migrations/
 ```

@@ -31,7 +31,8 @@ Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, sha
 
 - `auth`: login por e-mail e senha, sessão, papéis, guard de rotas e página de conta. Sem Supabase configurado, usa contas de demonstração locais.
 - `financeiro` (só admin): painel do mês com faturamento, markup (venda ÷ custo de matéria-prima, definido com o cliente), margem líquida (venda − custo − custo fixo − adicional), faturamento por dia, por canal e composição. Dados de demonstração determinísticos até a integração existir. Planejado: agenda de pagamentos a partir das notas.
-- Planejados: `producao` (estoque e capacidade de produção) e `comercial` (vendas por vendedor e por dia, semana e mês).
+- `comercial` (admin e operacional): painel do mês com vendas (toda venda não cancelada conta; canceladas aparecem como perda), ticket, recebido/pendente, vendas por dia ou semana, ranking de vendedores com filtro e exportação CSV. Dados de demonstração com vendedores fictícios.
+- Planejado: `producao` (estoque e capacidade de produção).
 
 ## Regras que valem sempre
 
