@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { PhHouse, PhUserCircle } from '@phosphor-icons/vue'
+import { PhCoins, PhHouse, PhUserCircle } from '@phosphor-icons/vue'
 import type { Role } from '@/modules/auth'
 
 export interface NavItem {
@@ -13,5 +13,6 @@ export interface NavItem {
 /** Navegação principal. Cada módulo novo entra aqui com a rota que exporta. */
 export const navItems: NavItem[] = [
   { name: 'home', label: 'Início', icon: PhHouse },
+  { name: 'finance', label: 'Financeiro', icon: PhCoins, roles: ['admin'] },
   { name: 'account', label: 'Conta', icon: PhUserCircle },
 ]

@@ -4,6 +4,7 @@ import { demoAccounts, useAuthStore } from '@/modules/auth'
 import { createAppRouter } from './index'
 
 const admin = demoAccounts[0]!
+const operacional = demoAccounts[1]!
 
 async function setup() {
   localStorage.clear()
@@ -47,5 +48,18 @@ describe('router', () => {
     await router.push('/login')
 
     expect(document.title).toBe('Entrar – Apparenza Hub')
+  })
+
+  it('o Financeiro abre para admin e é bloqueado para o operacional', async () => {
+    const router = await setup()
+    await useAuthStore().login({ email: admin.email, password: admin.password })
+    await router.push('/financeiro')
+    expect(router.currentRoute.value.name).toBe('finance')
+
+    await useAuthStore().logout()
+    await useAuthStore().login({ email: operacional.email, password: operacional.password })
+    await router.push('/conta')
+    await router.push('/financeiro')
+    expect(router.currentRoute.value.name).toBe('home')
   })
 })
