@@ -47,7 +47,8 @@ DDD modular com TDD. Cada contexto fica em `src/modules/<contexto>/`, com `domai
 src/
   app/        composição: main.ts, App.vue, router, layouts, páginas gerais, estilos
   modules/
-    auth/     login, sessão, papéis e guard de rotas
+    auth/        login, sessão, papéis e guard de rotas
+    financeiro/  painel financeiro do mês (só admin), com dados de demonstração
   shared/     domain (Result), infrastructure (cliente Supabase), ui (design system), composables
 docs/design-system.md
 supabase/migrations/
