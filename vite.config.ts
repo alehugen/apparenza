@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
@@ -9,7 +10,35 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
-  plugins: [vue(), tailwindcss()],
+  plugins: [
+    vue(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false, // o registro é feito pelo usePwaUpdate
+      // theme-color fica com o index.html e o useTheme, que acompanham o tema ativo.
+      pwaAssets: { config: true, injectThemeColor: false },
+      manifest: {
+        name: 'Apparenza Hub',
+        short_name: 'Apparenza',
+        description: 'Hub interno da Apparenza Farmácia de Manipulação',
+        lang: 'pt-BR',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        theme_color: '#fbf8f3',
+        background_color: '#fbf8f3',
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'index.html',
+        // Sem runtimeCaching: requisições ao Supabase nunca passam pelo cache do service worker.
+      },
+      // Service worker no `npm run dev` só para testar a PWA: PWA_DEV=true npm run dev
+      devOptions: { enabled: process.env.PWA_DEV === 'true', navigateFallback: 'index.html' },
+    }),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
