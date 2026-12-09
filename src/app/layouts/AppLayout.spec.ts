@@ -1,11 +1,14 @@
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory } from 'vue-router'
 import { demoAccounts, useAuthStore } from '@/modules/auth'
 import { createAppRouter } from '../router'
+import { navigationPending } from '../router/navigationState'
 import AppLayout from './AppLayout.vue'
 
 const admin = demoAccounts[0]!
+
+enableAutoUnmount(afterEach)
 
 async function setup() {
   localStorage.clear()
@@ -34,5 +37,39 @@ describe('AppLayout', () => {
     await useAuthStore().logout()
 
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('login'), { timeout: 5000 })
+  })
+
+  it('recolhe e expande o menu lateral', async () => {
+    const { wrapper } = await setup()
+    const aside = () => wrapper.get('aside')
+    expect(aside().attributes('data-collapsed')).toBe('false')
+
+    await wrapper.get('[data-test="toggle-sidebar"]').trigger('click')
+    expect(aside().attributes('data-collapsed')).toBe('true')
+    expect(wrapper.get('[data-test="toggle-sidebar"]').text()).toContain('Expandir menu')
+
+    await wrapper.get('[data-test="toggle-sidebar"]').trigger('click')
+    expect(aside().attributes('data-collapsed')).toBe('false')
+  })
+
+  it('recolhe o menu com Ctrl+B', async () => {
+    const { wrapper } = await setup()
+    const before = wrapper.get('aside').attributes('data-collapsed')
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', ctrlKey: true }))
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.get('aside').attributes('data-collapsed')).not.toBe(before)
+  })
+
+  it('mostra o skeleton enquanto a página carrega', async () => {
+    const { wrapper } = await setup()
+
+    navigationPending.value = true
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('main [role="status"]').text()).toContain('Carregando')
+    expect(wrapper.get('main').text()).not.toContain('conteúdo')
+
+    navigationPending.value = false
   })
 })
