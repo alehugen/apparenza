@@ -1,0 +1,59 @@
+# Apparenza Hub
+
+App interno da Apparenza Farmácia de Manipulação (Curitiba): painéis financeiros, de produção e comerciais, relatórios exportáveis e acesso por papel (admin e operacional).
+
+## Stack
+
+Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, shadcn-vue, Phosphor Icons, Pinia, Vue Router, Supabase, Vitest e ESLint. Não adicione dependência sem aprovação.
+
+## Comandos
+
+- `npm run dev`: sobe a aplicação (sem `.env`, em modo demonstração)
+- `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`: precisam passar antes de qualquer entrega
+- O `node_modules` é instalado pelo WSL: rode npm/vitest pelo WSL (`wsl.exe -- bash -lc 'source ~/.nvm/nvm.sh; cd /mnt/c/...; npm ...'`)
+
+## Arquitetura
+
+- DDD modular: `src/modules/<contexto>/` com `domain`, `application`, `infrastructure` e `presentation`. Código comum em `src/shared`, composição em `src/app`.
+- Dependência: `presentation -> application -> domain <- infrastructure`.
+- `domain` e `application` são TypeScript puro: sem `vue`, `pinia` ou `@supabase/*`.
+- Supabase só em `infrastructure`. Stores Pinia chamam casos de uso, nunca o Supabase direto.
+- Um módulo só importa outro pelo `index.ts` dele.
+- Rotas: toda rota exige login, salvo `meta.public`; `meta.roles` restringe por papel (admin acessa tudo); `meta.layout: 'blank'` tira a navegação. Itens de menu em `src/app/navigation.ts`.
+
+## Dados
+
+- O Supabase guarda usuários, papéis (`user_roles`, claim `user_role` no JWT) e relatórios salvos.
+- O grosso dos dados virá de uma integração com o sistema da farmácia, ainda sem documentação. Por isso, modele cada módulo atrás de uma interface de repositório no `domain`.
+- Dados reais (planilhas, notas fiscais, nomes de clientes) nunca entram no repositório, nem como fixture de teste.
+
+## Módulos
+
+- `auth`: login por e-mail e senha, sessão, papéis, guard de rotas e página de conta. Sem Supabase configurado, usa contas de demonstração locais.
+- Planejados: `financeiro` (markup, custo, dashboard, agenda de pagamentos a partir das notas), `producao` (estoque e capacidade de produção) e `comercial` (vendas por vendedor e por dia, semana e mês).
+
+## Regras que valem sempre
+
+- TDD: teste antes da implementação, em `nome.spec.ts` ao lado do arquivo. Bug começa por um teste que o reproduz.
+- Design system: UI só com tokens de `src/app/styles/` e componentes de `src/shared/ui`. Nada de cor, fonte ou espaçamento fixo. Detalhes em `docs/design-system.md`.
+- Tema: só via `useTheme`; toda tela funciona no claro e no escuro.
+- Ícones: só Phosphor.
+- Banco: toda mudança é uma migration em `supabase/migrations` com RLS e policies, seguida de `database.types.ts` regenerado.
+- Nunca faça commit de `.env` ou chaves. O front só usa a chave anon/publishable.
+- Texto da interface em português do Brasil.
+- Faça só o que foi pedido; problema fora do escopo é relatado, não corrigido de carona.
+
+## Commits
+
+Conventional Commits: `<tipo>(<escopo>): <descrição>`, em inglês, no imperativo, em minúsculas e sem ponto final. O escopo é o módulo ou uma área (`ui`, `theme`, `pwa`, `router`, `supabase`, `deps`, `config`). Um commit por mudança lógica, sempre com os testes passando. Sem `Co-Authored-By`.
+
+## PWA
+
+A aplicação é uma PWA: telas a partir de 360px, caminho de volta visível em toda tela interna (`PageHeader` com `back`), estado offline tratado com `useOnline`, e nada de cache para requisições do Supabase. Push está planejado para depois.
+
+## Skills
+
+- `/vue-supabase-task`: fluxo completo para executar uma task (entender, planejar, TDD, verificar, commits).
+- `/vue-supabase-ddd`: referência completa de stack, arquitetura, design system, temas e PWA.
+- `/frontend-design`: direção visual ao criar ou redesenhar telas.
+- `/ponytail`: a menor mudança que resolve a task.
