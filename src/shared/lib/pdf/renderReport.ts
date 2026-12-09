@@ -81,13 +81,38 @@ export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
   }
   const fitText = (value: string, width: number) => (doc.splitTextToSize(sanitize(value), width) as string[])[0] ?? ''
 
-  /** Barra com a ponta arredondada e a base reta (skill dataviz). */
+  /**
+   * Barra com a ponta arredondada e a base reta (skill dataviz), num caminho só:
+   * sobrepor retângulos deixa uma costura visível no antialiasing.
+   */
   const bar = (x: number, top: number, width: number, height: number, color: Rgb, roundedSide: 'top' | 'right') => {
     const radius = Math.min(0.8, width / 2, height / 2)
+    const handle = 0.5523 * radius // aproximação de quarto de círculo por Bézier
+    const right = x + width
+    const base = top + height
     doc.setFillColor(...color)
-    doc.roundedRect(x, top, width, height, radius, radius, 'F')
-    if (roundedSide === 'top') doc.rect(x, top + height / 2, width, height / 2, 'F')
-    else doc.rect(x, top, width / 2, height, 'F')
+    doc.path(
+      roundedSide === 'top'
+        ? [
+            { op: 'm', c: [x, base] },
+            { op: 'l', c: [x, top + radius] },
+            { op: 'c', c: [x, top + radius - handle, x + radius - handle, top, x + radius, top] },
+            { op: 'l', c: [right - radius, top] },
+            { op: 'c', c: [right - radius + handle, top, right, top + radius - handle, right, top + radius] },
+            { op: 'l', c: [right, base] },
+            { op: 'h', c: [] },
+          ]
+        : [
+            { op: 'm', c: [x, top] },
+            { op: 'l', c: [right - radius, top] },
+            { op: 'c', c: [right - radius + handle, top, right, top + radius - handle, right, top + radius] },
+            { op: 'l', c: [right, base - radius] },
+            { op: 'c', c: [right, base - radius + handle, right - radius + handle, base, right - radius, base] },
+            { op: 'l', c: [x, base] },
+            { op: 'h', c: [] },
+          ],
+    )
+    doc.fill()
   }
 
   // Cabeçalho
@@ -250,6 +275,10 @@ export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
         headStyles: { fontStyle: 'bold', fillColor: COLORS.track },
         alternateRowStyles: { fillColor: COLORS.stripe },
         columnStyles: Object.fromEntries((section.align ?? []).map((align, index) => [index, { halign: align }])),
+        // O cabeçalho segue o alinhamento da coluna (columnStyles só vale para o corpo).
+        didParseCell: (data) => {
+          if (data.section === 'head') data.cell.styles.halign = section.align?.[data.column.index] ?? 'left'
+        },
       })
       const finalY = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY
       y = (finalY ?? y) + 9
