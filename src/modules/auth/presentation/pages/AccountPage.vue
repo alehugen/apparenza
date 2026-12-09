@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { InstallApp } from '@/shared/ui/install-app'
 import { PageHeader } from '@/shared/ui/page-header'
 import { ThemeSwitcher } from '@/shared/ui/theme-switcher'
 import { useAuthStore } from '../..'
@@ -74,7 +75,15 @@ async function logout() {
         </CardContent>
       </Card>
 
-      <slot name="extra" />
+      <Card>
+        <CardHeader>
+          <CardTitle>Aplicativo</CardTitle>
+          <CardDescription>Instale o hub para abrir direto da tela inicial, como um app.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InstallApp />
+        </CardContent>
+      </Card>
     </div>
 
     <Button

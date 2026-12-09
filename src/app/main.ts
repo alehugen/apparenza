@@ -1,8 +1,12 @@
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
+import { usePwaInstall } from '@/shared/composables/usePwaInstall'
 import './styles/main.css'
 import App from './App.vue'
 import { createAppRouter } from './router'
+
+// Começa a ouvir o beforeinstallprompt antes de montar, para não perder o evento.
+usePwaInstall()
 
 const app = createApp(App)
 const router = createAppRouter()
