@@ -34,23 +34,37 @@ async function submit() {
 
 <template>
   <div class="grid min-h-dvh md:grid-cols-2">
-    <section class="hidden flex-col justify-between bg-sidebar p-12 text-sidebar-foreground md:flex">
-      <BrandLogo class="h-14 text-sidebar-foreground" />
-      <div>
-        <h1 class="text-4xl leading-tight">
-          Apparenza Hub
-        </h1>
-        <p class="mt-3 max-w-sm text-lg text-sidebar-foreground/80">
-          Indicadores financeiros, produção e vendas da farmácia em um só lugar.
+    <section class="relative hidden overflow-hidden bg-sidebar text-sidebar-foreground md:block">
+      <!-- Foto da loja como textura: tingida pelo vinho e apagada no topo para não disputar com o logo. -->
+      <img
+        src="/brand/login-background.webp"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 size-full animate-in object-cover opacity-30 mix-blend-luminosity duration-1000 ease-soft fade-in zoom-in-105"
+      >
+      <div
+        class="absolute inset-0 bg-linear-to-b from-sidebar via-sidebar/55 to-sidebar/90"
+        aria-hidden="true"
+      />
+
+      <div class="relative flex h-full flex-col justify-between p-12">
+        <BrandLogo class="h-14 animate-in text-sidebar-foreground duration-700 ease-soft fade-in" />
+        <div class="animate-in duration-700 ease-soft fill-mode-both delay-150 fade-in slide-in-from-bottom-4">
+          <h1 class="text-4xl leading-tight">
+            Apparenza Hub
+          </h1>
+          <p class="mt-3 max-w-sm text-lg text-sidebar-foreground/85">
+            Indicadores financeiros, produção e vendas da farmácia em um só lugar.
+          </p>
+        </div>
+        <p class="text-sm text-sidebar-foreground/70">
+          Uso interno da Apparenza Farmácia de Manipulação
         </p>
       </div>
-      <p class="text-sm text-sidebar-foreground/60">
-        Uso interno da Apparenza Farmácia de Manipulação
-      </p>
     </section>
 
     <main class="flex items-center justify-center px-6 py-10 pt-safe pb-safe">
-      <div class="w-full max-w-sm">
+      <div class="w-full max-w-sm animate-in duration-700 ease-soft fill-mode-both delay-300 fade-in slide-in-from-bottom-4">
         <BrandLogo
           align="center"
           class="mb-10 h-12 text-brand md:hidden"
@@ -135,7 +149,9 @@ async function submit() {
 
           <Alert
             v-if="auth.error"
+            :key="auth.error"
             variant="destructive"
+            class="animate-in duration-300 ease-soft fade-in slide-in-from-top-1"
           >
             <PhWarningCircle aria-hidden="true" />
             <AlertDescription>{{ auth.error }}</AlertDescription>
