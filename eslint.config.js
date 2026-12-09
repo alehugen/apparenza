@@ -15,7 +15,7 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
   {
     languageOptions: { globals: { ...globals.browser } },
-    // Props opcionais tipadas com TS j· s„o `undefined` por padr„o.
+    // Props opcionais tipadas com TS j√° s√£o `undefined` por padr√£o.
     rules: { 'vue/require-default-prop': 'off' },
   },
   {
