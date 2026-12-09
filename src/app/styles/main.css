@@ -40,6 +40,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-muted: var(--chart-muted);
+  --color-chart-label: var(--chart-label);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -62,6 +64,8 @@
 /* Movimento: curva e animações do design system. */
 @theme {
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Ponta arredondada das marcas de gráfico (barras), pela skill dataviz. */
+  --radius-mark: 4px;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
   @keyframes shimmer {

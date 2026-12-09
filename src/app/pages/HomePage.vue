@@ -1,19 +1,28 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { PhChartLineUp, PhCoins, PhFlask } from '@phosphor-icons/vue'
+import { PhArrowRight, PhChartLineUp, PhCoins, PhFlask } from '@phosphor-icons/vue'
 import { computed } from 'vue'
-import { useAuthStore } from '@/modules/auth'
+import { useAuthStore, type Role } from '@/modules/auth'
+import { Badge } from '@/shared/ui/badge'
 import { greetingFor } from './greeting'
 
-interface UpcomingModule {
+interface ModuleEntry {
   name: string
   summary: string
   icon: Component
+  /** Rota do módulo; sem rota, ele ainda está em construção. */
+  route?: string
+  roles?: Role[]
 }
 
-// shortcut: lista fixa até os módulos existirem; cada um vira item da navegação quando ganhar rota.
-const upcoming: UpcomingModule[] = [
-  { name: 'Financeiro', summary: 'Markup, custo dos produtos e indicadores do mês.', icon: PhCoins },
+const modules: ModuleEntry[] = [
+  {
+    name: 'Financeiro',
+    summary: 'Faturamento, markup, custos e margem do mês.',
+    icon: PhCoins,
+    route: 'finance',
+    roles: ['admin'],
+  },
   { name: 'Produção', summary: 'Estoque e capacidade de produção do laboratório.', icon: PhFlask },
   { name: 'Comercial', summary: 'Vendas por vendedor, por dia, semana e mês.', icon: PhChartLineUp },
 ]
@@ -22,6 +31,7 @@ const auth = useAuthStore()
 const now = new Date()
 const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
 const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+const visibleModules = computed(() => modules.filter((module) => auth.can(module.roles)))
 </script>
 
 <template>
@@ -34,7 +44,7 @@ const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric'
       {{ greetingFor(now.getHours()) }}, {{ firstName }}.
     </h1>
     <p class="mt-3 max-w-prose animate-in text-muted-foreground duration-700 ease-soft fill-mode-both delay-150 fade-in slide-in-from-bottom-2">
-      Este é o ponto de partida do hub. Os painéis abaixo entram aqui conforme forem ficando prontos.
+      Escolha um módulo para começar. Os que ainda estão em construção entram aqui conforme ficarem prontos.
     </p>
 
     <section
@@ -45,31 +55,49 @@ const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric'
         id="modulos"
         class="animate-in text-xl duration-700 ease-soft fill-mode-both delay-200 fade-in"
       >
-        Em construção
+        Módulos
       </h2>
       <ul class="mt-4 divide-y rounded-2xl border bg-card">
         <li
-          v-for="(module, index) in upcoming"
+          v-for="(module, index) in visibleModules"
           :key="module.name"
-          class="group flex animate-in items-start gap-4 px-5 py-5 transition-colors duration-200 ease-soft fill-mode-both fade-in slide-in-from-bottom-3 first:rounded-t-2xl last:rounded-b-2xl hover:bg-muted/50"
+          class="animate-in duration-700 ease-soft fill-mode-both fade-in slide-in-from-bottom-3 first:rounded-t-2xl last:rounded-b-2xl"
           :style="{ animationDelay: `${250 + index * 90}ms`, animationDuration: '600ms' }"
         >
-          <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-transform duration-300 ease-soft group-hover:scale-110 group-hover:-rotate-6">
-            <component
-              :is="module.icon"
-              class="size-5"
-              weight="duotone"
+          <component
+            :is="module.route ? 'RouterLink' : 'div'"
+            v-bind="module.route ? { to: { name: module.route } } : {}"
+            class="group flex items-center gap-4 rounded-[inherit] px-5 py-5 outline-none"
+            :class="module.route && 'transition-colors duration-200 ease-soft hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50'"
+          >
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-soft"
+              :class="module.route ? 'bg-primary text-primary-foreground group-hover:scale-110 group-hover:-rotate-6' : 'bg-secondary text-secondary-foreground'"
+            >
+              <component
+                :is="module.icon"
+                class="size-5"
+                weight="duotone"
+                aria-hidden="true"
+              />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-heading text-lg">{{ module.name }}</span>
+              <span class="mt-0.5 block text-sm text-muted-foreground">{{ module.summary }}</span>
+            </span>
+            <PhArrowRight
+              v-if="module.route"
+              class="size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-soft group-hover:translate-x-1 group-hover:text-foreground"
               aria-hidden="true"
             />
-          </span>
-          <div>
-            <h3 class="font-heading text-lg">
-              {{ module.name }}
-            </h3>
-            <p class="mt-0.5 text-sm text-muted-foreground">
-              {{ module.summary }}
-            </p>
-          </div>
+            <Badge
+              v-else
+              variant="secondary"
+              class="shrink-0"
+            >
+              Em construção
+            </Badge>
+          </component>
         </li>
       </ul>
     </section>

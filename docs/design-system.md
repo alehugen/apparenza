@@ -37,7 +37,26 @@ Use sempre o token semântico, nunca a cor da marca direto:
 - `border`, `input`, `ring`: bordas, campos e foco.
 - `brand`: cor do logo, que vira bege no escuro. `gold`: dourado do tema.
 - `sidebar-*`: barra lateral (vinho no claro, quase preta no escuro).
-- `chart-1` a `chart-5`: provisórios. Revise com a skill `dataviz` ao criar o primeiro gráfico.
+- `chart-1` a `chart-4`: paleta categórica dos gráficos (abaixo). `chart-5` e `chart-muted`: cinzas de "Outros" e contexto. `chart-label`: texto dentro das barras.
+
+## Gráficos
+
+Siga a skill `dataviz`: a forma vem antes da cor, e cada gráfico tem a alternativa "Ver como tabela".
+
+Paleta categórica, validada com o `validate_palette.js` da skill contra `--card` e `--background` nos dois temas. Ela passa banda de luminosidade, croma, separação para daltonismo (adjacentes) e contraste de 3:1. A ordem é fixa: não reordene nem acrescente cor sem revalidar.
+
+| Slot | Matiz | Claro | Escuro |
+|---|---|---|---|
+| `chart-1` | vinho | `#a02d47` | `#d05a6e` |
+| `chart-2` | ocre | `#b6770b` | `#c8942d` |
+| `chart-3` | verde-azulado | `#008a74` | `#1aa598` |
+| `chart-4` | azul ardósia | `#3e5fad` | `#5f83d4` |
+
+- Série única (ex.: faturamento por dia, barras ranqueadas) usa só `chart-1`.
+- Texto dentro de faixas coloridas é `chart-label` (branco: o APCA ganha em todos os slots, nos dois temas).
+- Texto e números nunca usam a cor da série; usam `foreground`/`muted-foreground`.
+- Barras: no máximo 24px de espessura, ponta arredondada `rounded-mark` (4px), base reta, 2px de espaço entre partes.
+- Ao recarregar dados, o painel anterior fica esmaecido; skeleton só na primeira carga.
 
 ## Tipografia
 
@@ -71,8 +90,21 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 | `OfflineBanner` | próprio | Aviso fixo quando está sem conexão |
 | `PwaUpdatePrompt` | próprio | "Nova versão disponível", com Atualizar e Depois |
 | `InstallApp` | próprio | Botão de instalar, instrução do iOS ou "já instalado" |
+| `Tooltip` | shadcn-vue | Precisa de um `TooltipProvider` acima (o layout e os gráficos já têm) |
+| `PageSkeleton` | próprio | Skeleton de página, mostrado quando a navegação passa de 150ms |
+| `StatTile` | próprio | Indicador: rótulo, valor, legenda e variação (`higherIsBetter` define a cor); `hero` para o número principal da tela |
+| `ChartCard` | próprio | Card de gráfico com título e a alternância "Ver como tabela" (slot `table`) |
+| `RankedBars` | próprio | Barras horizontais ranqueadas, série única, valor na ponta e detalhe no tooltip |
+| `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda |
 
 Para adicionar um componente do shadcn-vue: `npx shadcn-vue@latest add <nome>`. Ele vai para `src/shared/ui` e já usa Phosphor.
+
+## Movimento
+
+- Curva padrão `ease-soft`. Animações de entrada vêm do `tw-animate-css` (`animate-in fade-in slide-in-from-bottom-2`...).
+- Uma entrada orquestrada por tela (login e início); o resto responde à ação do usuário (hover, clique, troca de página).
+- Troca de página com a transição `page`; troca de tema com View Transitions.
+- `prefers-reduced-motion` desliga tudo isso (main.css).
 
 ## Tela de carregamento
 

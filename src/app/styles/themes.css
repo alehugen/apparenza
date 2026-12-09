@@ -38,12 +38,19 @@
   --input: rgb(100 29 46 / 24%);
   --ring: #7b3043;
 
-  /* Provisórios: revisar com a skill dataviz ao criar o primeiro gráfico. */
-  --chart-1: #641d2e;
-  --chart-2: #c4a15f;
-  --chart-3: #3f7d74;
-  --chart-4: #b5647a;
-  --chart-5: #8a6a4f;
+  /*
+   * Paleta categórica dos gráficos, validada com a skill dataviz (validate_palette.js):
+   * banda de luminosidade, croma, separação para daltonismo e contraste >= 3:1
+   * contra --card e --background. Ordem fixa: nunca reordene nem acrescente cor sem revalidar.
+   * --chart-muted é o cinza de "Outros" e contexto; --chart-label é o texto dentro das barras.
+   */
+  --chart-1: #a02d47;
+  --chart-2: #b6770b;
+  --chart-3: #008a74;
+  --chart-4: #3e5fad;
+  --chart-5: #8c8285;
+  --chart-muted: #d9d0c8;
+  --chart-label: #ffffff;
 
   --sidebar: #641d2e;
   --sidebar-foreground: #f4ede3;
@@ -82,11 +89,13 @@
   --input: rgb(244 237 227 / 18%);
   --ring: #d4b678;
 
-  --chart-1: #d98b9c;
-  --chart-2: #d4b678;
-  --chart-3: #6fb3a8;
-  --chart-4: #b79ad1;
-  --chart-5: #c79a76;
+  --chart-1: #d05a6e;
+  --chart-2: #c8942d;
+  --chart-3: #1aa598;
+  --chart-4: #5f83d4;
+  --chart-5: #8f8385;
+  --chart-muted: #4a3c40;
+  --chart-label: #ffffff;
 
   --sidebar: #130d0f;
   --sidebar-foreground: #f4ede3;

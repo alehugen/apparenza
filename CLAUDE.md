@@ -30,7 +30,8 @@ Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, sha
 ## Módulos
 
 - `auth`: login por e-mail e senha, sessão, papéis, guard de rotas e página de conta. Sem Supabase configurado, usa contas de demonstração locais.
-- Planejados: `financeiro` (markup, custo, dashboard, agenda de pagamentos a partir das notas), `producao` (estoque e capacidade de produção) e `comercial` (vendas por vendedor e por dia, semana e mês).
+- `financeiro` (só admin): painel do mês com faturamento, markup (venda ÷ custo de matéria-prima, definido com o cliente), margem líquida (venda − custo − custo fixo − adicional), faturamento por dia, por canal e composição. Dados de demonstração determinísticos até a integração existir. Planejado: agenda de pagamentos a partir das notas.
+- Planejados: `producao` (estoque e capacidade de produção) e `comercial` (vendas por vendedor e por dia, semana e mês).
 
 ## Regras que valem sempre
 
@@ -38,6 +39,7 @@ Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, sha
 - Design system: UI só com tokens de `src/app/styles/` e componentes de `src/shared/ui`. Nada de cor, fonte ou espaçamento fixo. Detalhes em `docs/design-system.md`.
 - Tema: só via `useTheme`; toda tela funciona no claro e no escuro.
 - Ícones: só Phosphor.
+- Gráficos: siga a skill `dataviz` (forma, paleta validada `--chart-*`, tabela como alternativa, nada de eixo duplo). Unovis com imports diretos (`@unovis/vue/components/...`). Dados simulados sempre avisados na tela.
 - Banco: toda mudança é uma migration em `supabase/migrations` com RLS e policies, seguida de `database.types.ts` regenerado.
 - Nunca faça commit de `.env` ou chaves. O front só usa a chave anon/publishable.
 - Texto da interface em português do Brasil.
