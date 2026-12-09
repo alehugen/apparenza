@@ -3,20 +3,27 @@ import VisAxis from '@unovis/vue/components/axis'
 import VisGroupedBar, { VisGroupedBarSelectors } from '@unovis/vue/components/grouped-bar'
 import VisTooltip from '@unovis/vue/components/tooltip'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
-import { computed } from 'vue'
-import { formatCurrency } from '@/shared/lib/format'
-import type { DailyRevenue } from '../../domain/financeSummary'
-import { dayLabel, dayTicks, tooltipHtml } from './dailyChart'
+import { tooltipHtml, type ColumnDatum } from './columnChart'
 
-const props = defineProps<{ days: DailyRevenue[] }>()
+const props = withDefaults(
+  defineProps<{
+    data: ColumnDatum[]
+    /** Descrição para leitor de tela; os valores ficam na tabela do ChartCard. */
+    label: string
+    formatAxis: (value: number) => string
+    /** Índices marcados no eixo x; sem isso, todos. */
+    ticks?: number[]
+    height?: number
+  }>(),
+  { ticks: undefined, height: 260 },
+)
 
-const x = (_day: DailyRevenue, index: number) => index
-const y = [(day: DailyRevenue) => day.revenue]
+const x = (_datum: ColumnDatum, index: number) => index
+const y = [(datum: ColumnDatum) => datum.value]
 // Série única: cor do slot 1 da paleta validada (themes.css).
 const color = () => 'var(--chart-1)'
-const ticks = computed(() => dayTicks(props.days.length))
-const xTick = (index: number | Date) => dayLabel(props.days[Number(index)]?.date ?? '')
-const yTick = (value: number | Date) => formatCurrency(Number(value), { compact: true })
+const xTick = (index: number | Date) => props.data[Number(index)]?.tick ?? ''
+const yTick = (value: number | Date) => props.formatAxis(Number(value))
 const triggers = { [VisGroupedBarSelectors.bar]: tooltipHtml }
 
 // Eixos e grade com os tokens do design system: hairline sólida, um tom acima da superfície.
@@ -38,12 +45,12 @@ const chartVars = {
 <template>
   <div
     role="img"
-    aria-label="Gráfico de colunas do faturamento por dia. Os valores estão em Ver como tabela."
+    :aria-label="label"
     :style="chartVars"
   >
     <VisXYContainer
-      :data="days"
-      :height="260"
+      :data="data"
+      :height="height"
       :margin="{ top: 8, right: 4, bottom: 0, left: 0 }"
     >
       <VisGroupedBar
@@ -56,7 +63,7 @@ const chartVars = {
       />
       <VisAxis
         type="x"
-        :tick-values="ticks"
+        :tick-values="ticks ?? data.map((_, index) => index)"
         :tick-format="xTick"
         :tick-line="false"
         :grid-line="false"

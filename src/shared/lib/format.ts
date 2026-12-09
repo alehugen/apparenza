@@ -36,3 +36,8 @@ export function formatSignedPercent(rate: number, digits = 1) {
 export function formatMultiplier(value: number) {
   return `${value.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×`
 }
+
+const longDate = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })
+
+/** Data AAAA-MM-DD por extenso ("terça-feira, 3 de novembro"). Meio-dia evita virar o dia pelo fuso. */
+export const formatLongDate = (date: string) => longDate.format(new Date(`${date}T12:00`))
