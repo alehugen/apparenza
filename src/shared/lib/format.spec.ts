@@ -1,0 +1,36 @@
+import { formatCurrency, formatInteger, formatMultiplier, formatPercent, formatSignedPercent } from './format'
+
+// Intl usa espaço não separável entre "R$" e o número.
+const clean = (value: string) => value.replace(/ /g, ' ')
+
+describe('format', () => {
+  it('formata moeda em reais', () => {
+    expect(clean(formatCurrency(661158))).toBe('R$ 661.158,00')
+    expect(clean(formatCurrency(235.7))).toBe('R$ 235,70')
+  })
+
+  it('formata moeda compacta para eixos e destaques', () => {
+    expect(clean(formatCurrency(661158, { compact: true }))).toBe('R$ 661 mil')
+    expect(clean(formatCurrency(1_250_000, { compact: true }))).toBe('R$ 1,25 mi')
+    expect(clean(formatCurrency(950, { compact: true }))).toBe('R$ 950')
+  })
+
+  it('formata inteiros com separador de milhar', () => {
+    expect(formatInteger(4804)).toBe('4.804')
+  })
+
+  it('formata percentuais a partir de razões', () => {
+    expect(formatPercent(0.2339)).toBe('23,4%')
+    expect(formatPercent(0.8535, 0)).toBe('85%')
+  })
+
+  it('formata variação com sinal', () => {
+    expect(formatSignedPercent(0.042)).toBe('+4,2%')
+    expect(formatSignedPercent(-0.1)).toBe('−10,0%')
+    expect(formatSignedPercent(0)).toBe('0,0%')
+  })
+
+  it('formata markup como multiplicador', () => {
+    expect(formatMultiplier(4.1006)).toBe('4,10×')
+  })
+})
