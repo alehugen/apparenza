@@ -65,7 +65,7 @@ describe('financeStore', () => {
     let finishSlow: () => void = () => {}
     let novemberCalls = 0
     // Só a primeira consulta de novembro demora (dezembro também consulta novembro, para comparar).
-    const saleItems: FinanceRepository['saleItems'] = vi.fn(({ month }) => {
+    const saleItems = vi.fn<FinanceRepository['saleItems']>(({ month }) => {
       if (month === 11 && novemberCalls++ === 0) {
         return new Promise((resolve) => (finishSlow = () => resolve(ok([{ ...item, price: 999 }]))))
       }
