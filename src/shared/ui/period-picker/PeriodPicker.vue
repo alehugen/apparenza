@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
 import { computed } from 'vue'
+import { formatMonth } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import type { Period } from '@/shared/domain/period'
 
 const props = defineProps<{ period: Period; canGoNext: boolean }>()
 defineEmits<{ previous: []; next: [] }>()
 
-const label = computed(() => {
-  const text = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
-    new Date(props.period.year, props.period.month - 1, 1),
-  )
-  return text.charAt(0).toUpperCase() + text.slice(1)
-})
+const label = computed(() => formatMonth(props.period, { withYear: true }))
 </script>
 
 <template>

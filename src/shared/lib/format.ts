@@ -1,3 +1,5 @@
+import type { Period } from '@/shared/domain/period'
+
 const LOCALE = 'pt-BR'
 
 const currency = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'BRL' })
@@ -41,3 +43,11 @@ const longDate = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeri
 
 /** Data AAAA-MM-DD por extenso ("terça-feira, 3 de novembro"). Meio-dia evita virar o dia pelo fuso. */
 export const formatLongDate = (date: string) => longDate.format(new Date(`${date}T12:00`))
+
+/** Mês por extenso: "novembro" ou, com o ano, "Novembro de 2026" (para títulos). */
+export function formatMonth(period: Period, { withYear = false } = {}) {
+  const date = new Date(period.year, period.month - 1, 1)
+  if (!withYear) return new Intl.DateTimeFormat(LOCALE, { month: 'long' }).format(date)
+  const text = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(date)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
