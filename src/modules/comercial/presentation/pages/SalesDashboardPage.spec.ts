@@ -9,6 +9,9 @@ vi.mock('@/shared/lib/csv', async (importOriginal) => ({
   downloadCsv: (...args: unknown[]) => downloadCsv(...args),
 }))
 
+const exportReportPdf = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {})
+vi.mock('@/shared/lib/pdf', () => ({ exportReportPdf: (...args: unknown[]) => exportReportPdf(...args) }))
+
 async function setup() {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -65,5 +68,17 @@ describe('SalesDashboardPage', () => {
     await wrapper.get('[data-test="export"]').trigger('click')
 
     expect(downloadCsv).toHaveBeenCalledWith(expect.stringMatching(/^vendas-por-vendedor-\d{4}-\d{2}\.csv$/), expect.stringContaining('Vendedor'))
+  })
+
+  it('exporta o painel em PDF com os filtros aplicados', async () => {
+    const wrapper = await setup()
+
+    await wrapper.get('[data-test="export-pdf"]').trigger('click')
+    await flushPromises()
+
+    expect(exportReportPdf).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Comercial', demo: true }),
+      expect.stringMatching(/^comercial-\d{4}-\d{2}\.pdf$/),
+    )
   })
 })

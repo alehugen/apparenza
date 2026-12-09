@@ -4,20 +4,13 @@ import type { PdfReport } from '@/shared/lib/pdf'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
 import type { SegmentedBarPart } from '@/shared/ui/segmented-bar'
+import type { StatIndicator } from '@/shared/ui/stat-tile'
 import type { FinanceOverview } from '../application/getFinanceOverview'
 import { change } from '../domain/financeSummary'
 import { compositionLabels } from './compositionLabels'
 
 /** O que a tela e o PDF mostram do Financeiro: um lugar só para os rótulos e formatos. */
-export interface Indicator {
-  label: string
-  value: string
-  caption?: string
-  change: number | null
-  higherIsBetter: boolean
-}
-
-export function financeIndicators({ summary, previous }: FinanceOverview): Indicator[] {
+export function financeIndicators({ summary, previous }: FinanceOverview): StatIndicator[] {
   const changeOf = (now: number | null, before: number | null | undefined) =>
     now === null || before == null ? null : change(now, before)
   return [
