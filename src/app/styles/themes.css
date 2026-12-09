@@ -1,0 +1,95 @@
+/*
+ * Tokens do design system, um bloco por tema.
+ * Paleta extraída de apparenza.com.br (variáveis --apparenza-* do site):
+ * vinho #641d2e, vinho escuro #43101d, vinho médio #7b3043, bege #f4ede3,
+ * bege claro #fbf8f3, dourado #c4a15f, texto #392c2f, logo #7f1726.
+ * Para um tema novo: registre em src/shared/composables/themes.ts e crie um bloco aqui.
+ */
+
+:root,
+[data-theme='light'] {
+  --font-body: ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --radius: 0.75rem;
+
+  --brand: #7f1726;
+  --gold: #c4a15f;
+
+  --background: #fbf8f3;
+  --foreground: #392c2f;
+  --card: #ffffff;
+  --card-foreground: #392c2f;
+  --popover: #ffffff;
+  --popover-foreground: #392c2f;
+  --primary: #641d2e;
+  --primary-foreground: #fbf8f3;
+  --secondary: #f4ede3;
+  --secondary-foreground: #641d2e;
+  --muted: #f4ede3;
+  --muted-foreground: #6b5f61;
+  --accent: #f4ede3;
+  --accent-foreground: #43101d;
+  --destructive: #b42318;
+  --success: #2f6b4f;
+  --warning: #9a6a12;
+  --border: rgb(100 29 46 / 17%);
+  --input: rgb(100 29 46 / 24%);
+  --ring: #7b3043;
+
+  /* Provisórios: revisar com a skill dataviz ao criar o primeiro gráfico. */
+  --chart-1: #641d2e;
+  --chart-2: #c4a15f;
+  --chart-3: #3f7d74;
+  --chart-4: #b5647a;
+  --chart-5: #8a6a4f;
+
+  --sidebar: #641d2e;
+  --sidebar-foreground: #f4ede3;
+  --sidebar-primary: #c4a15f;
+  --sidebar-primary-foreground: #43101d;
+  --sidebar-accent: #7b3043;
+  --sidebar-accent-foreground: #fbf8f3;
+  --sidebar-border: rgb(244 237 227 / 14%);
+  --sidebar-ring: #c4a15f;
+}
+
+[data-theme='dark'] {
+  --brand: #f4ede3;
+  --gold: #d4b678;
+
+  --background: #1a1214;
+  --foreground: #f4ede3;
+  --card: #241a1d;
+  --card-foreground: #f4ede3;
+  --popover: #241a1d;
+  --popover-foreground: #f4ede3;
+  --primary: #d4b678;
+  --primary-foreground: #2a1a1e;
+  --secondary: #33262a;
+  --secondary-foreground: #f4ede3;
+  --muted: #2b2023;
+  --muted-foreground: #b8aaad;
+  --accent: #3a2a2f;
+  --accent-foreground: #f4ede3;
+  --destructive: #f0857d;
+  --success: #7cc4a0;
+  --warning: #e2b766;
+  --border: rgb(244 237 227 / 12%);
+  --input: rgb(244 237 227 / 18%);
+  --ring: #d4b678;
+
+  --chart-1: #d98b9c;
+  --chart-2: #d4b678;
+  --chart-3: #6fb3a8;
+  --chart-4: #b79ad1;
+  --chart-5: #c79a76;
+
+  --sidebar: #130d0f;
+  --sidebar-foreground: #f4ede3;
+  --sidebar-primary: #d4b678;
+  --sidebar-primary-foreground: #2a1a1e;
+  --sidebar-accent: #2b1d21;
+  --sidebar-accent-foreground: #f4ede3;
+  --sidebar-border: rgb(244 237 227 / 10%);
+  --sidebar-ring: #d4b678;
+}
