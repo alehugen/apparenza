@@ -15,3 +15,6 @@ if (!window.matchMedia) {
 
 // jsdom não implementa scrollTo (usado pelo scrollBehavior do router).
 window.scrollTo = () => {}
+
+// jsdom não implementa scrollIntoView.
+Element.prototype.scrollIntoView = () => {}

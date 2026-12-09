@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { PhArrowClockwise, PhDownloadSimple, PhFlask, PhWarningCircle } from '@phosphor-icons/vue'
-import { computed, onMounted } from 'vue'
-import { previousPeriod, type Period } from '@/shared/domain/period'
+import { PhArrowClockwise, PhDownloadSimple, PhFilePdf, PhFlask, PhSpinnerGap, PhWarningCircle } from '@phosphor-icons/vue'
+import { computed, onMounted, ref } from 'vue'
 import { downloadCsv, toCsv } from '@/shared/lib/csv'
-import { formatCurrency, formatInteger, formatLongDate, formatPercent } from '@/shared/lib/format'
+import { formatCurrency, formatInteger, formatMonth } from '@/shared/lib/format'
+import { exportReportPdf } from '@/shared/lib/pdf'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
-import { ColumnChart, dayLabel, dayTicks } from '@/shared/ui/column-chart'
+import { ColumnChart } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PeriodPicker } from '@/shared/ui/period-picker'
 import { RankedBars } from '@/shared/ui/ranked-bars'
@@ -17,7 +17,18 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { StatTile } from '@/shared/ui/stat-tile'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { isSalesDemo, useSalesStore } from '../..'
-import type { SalesBucket } from '../../domain/salesSummary'
+import {
+  bucketLabel,
+  bucketsOf,
+  comparedTo,
+  salesIndicators,
+  salesReport,
+  salesReportFilename,
+  selectedSeller,
+  sellerRows,
+  trendColumns,
+  trendTicks,
+} from '../salesView'
 import { sellerReport, sellerReportFilename } from '../sellerReport'
 
 const ALL_SELLERS = 'todos'
@@ -29,18 +40,12 @@ onMounted(() => {
   if (!store.overview) void store.load()
 })
 
-const monthName = (period: Period) =>
-  new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(period.year, period.month - 1, 1))
-
 const overview = computed(() => store.overview)
 const summary = computed(() => overview.value?.summary)
-const previous = computed(() => overview.value?.previous ?? null)
-const comparedTo = computed(() => (overview.value ? monthName(previousPeriod(overview.value.period)) : ''))
-const selectedSeller = computed(() => overview.value?.sellers.find((seller) => seller.code === store.sellerCode))
+const filteredSeller = computed(() => (overview.value ? selectedSeller(overview.value) : null))
+const indicators = computed(() => (overview.value ? salesIndicators(overview.value) : []))
+const vs = computed(() => (overview.value ? comparedTo(overview.value) : ''))
 const hasSales = computed(() => (summary.value?.sales ?? 0) + (summary.value?.cancelled.sales ?? 0) > 0)
-
-const change = (now: number | null | undefined, before: number | null | undefined) =>
-  now == null || !before ? null : (now - before) / before
 
 const sellerFilter = computed({
   get: () => (store.sellerCode === null ? ALL_SELLERS : String(store.sellerCode)),
@@ -55,45 +60,25 @@ const granularity = computed({
   },
 })
 
-const shortDay = (date: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' }).format(new Date(`${date}T12:00`))
-const bucketLabel = (bucket: SalesBucket) =>
-  store.granularity === 'day' ? formatLongDate(bucket.start) : `Semana de ${shortDay(bucket.start)} a ${shortDay(bucket.end)}`
-
-const buckets = computed(() => (store.granularity === 'day' ? overview.value?.daily : overview.value?.weekly) ?? [])
-const trendColumns = computed(() =>
-  buckets.value.map((bucket) => ({
-    tick: store.granularity === 'day' ? dayLabel(bucket.start) : `${dayLabel(bucket.start)}–${dayLabel(bucket.end)}`,
-    value: bucket.sales,
-    title: bucket.sales > 0 ? `${formatInteger(bucket.sales)} vendas` : 'Sem vendas',
-    subtitle: bucketLabel(bucket),
-    detail: bucket.sales > 0 ? formatCurrency(bucket.revenue) : undefined,
-  })),
-)
-const trendTicks = computed(() => (store.granularity === 'day' ? dayTicks(trendColumns.value.length) : undefined))
-
-const sellerRows = computed(() =>
-  (overview.value?.sellers ?? []).map((seller) => ({
-    key: seller.code,
-    label: seller.name,
-    value: seller.sales,
-    display: formatInteger(seller.sales),
-    detail: [
-      formatCurrency(seller.revenue),
-      seller.averageTicket !== null ? `ticket de ${formatCurrency(seller.averageTicket)}` : null,
-      seller.cancelled.sales > 0 ? `${formatInteger(seller.cancelled.sales)} canceladas` : null,
-    ]
-      .filter(Boolean)
-      .join(', '),
-  })),
-)
-
 function toggleSeller(code: string | number) {
   void store.selectSeller(code === store.sellerCode ? null : Number(code))
 }
 
-function exportReport() {
+function exportCsv() {
   if (!overview.value) return
   downloadCsv(sellerReportFilename(overview.value.period), toCsv(sellerReport(overview.value.sellers)))
+}
+
+const exporting = ref(false)
+async function exportPdf() {
+  if (!overview.value) return
+  exporting.value = true
+  try {
+    const report = salesReport(overview.value, { granularity: store.granularity, demo: isSalesDemo })
+    await exportReportPdf(report, salesReportFilename(overview.value.period))
+  } finally {
+    exporting.value = false
+  }
 }
 </script>
 
@@ -140,17 +125,31 @@ function exportReport() {
         <PhFlask aria-hidden="true" />
         Dados de demonstração
       </Badge>
-      <Button
-        data-test="export"
-        variant="outline"
-        class="ml-auto"
-        :disabled="!overview"
-        title="Baixa o ranking de vendedores do mês (todos os vendedores)"
-        @click="exportReport"
-      >
-        <PhDownloadSimple aria-hidden="true" />
-        Exportar CSV
-      </Button>
+      <div class="ml-auto flex gap-2">
+        <Button
+          data-test="export"
+          variant="outline"
+          :disabled="!overview"
+          title="Baixa o ranking de vendedores do mês (todos os vendedores)"
+          @click="exportCsv"
+        >
+          <PhDownloadSimple aria-hidden="true" />
+          Exportar CSV
+        </Button>
+        <Button
+          data-test="export-pdf"
+          variant="outline"
+          :disabled="!hasSales || exporting"
+          @click="exportPdf"
+        >
+          <component
+            :is="exporting ? PhSpinnerGap : PhFilePdf"
+            :class="exporting && 'animate-spin'"
+            aria-hidden="true"
+          />
+          {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
+        </Button>
+      </div>
     </div>
 
     <Alert
@@ -210,7 +209,7 @@ function exportReport() {
         class="rounded-2xl border bg-card p-8 text-center"
       >
         <h2 class="text-xl">
-          Nenhuma venda em {{ monthName(overview.period) }}{{ selectedSeller ? ` para ${selectedSeller.name}` : '' }}
+          Nenhuma venda em {{ formatMonth(overview.period) }}{{ filteredSeller ? ` para ${filteredSeller.name}` : '' }}
         </h2>
         <p class="mt-2 text-muted-foreground">
           Escolha outro mês ou outro vendedor no filtro acima.
@@ -227,43 +226,18 @@ function exportReport() {
             class="lg:border-r lg:pr-10"
           >
             <StatTile
+              v-if="indicators[0]"
               hero
-              :label="selectedSeller ? `Vendas de ${selectedSeller.name}` : 'Vendas'"
-              :value="formatInteger(summary.sales)"
-              :caption="summary.cancelled.sales > 0 ? `Sem contar ${formatInteger(summary.cancelled.sales)} canceladas` : 'Nenhuma venda cancelada'"
-              :change="change(summary.sales, previous?.sales)"
-              :compared-to="comparedTo"
+              v-bind="indicators[0]"
+              :compared-to="vs"
             />
           </div>
           <div class="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
             <StatTile
-              label="Ticket médio"
-              :value="summary.averageTicket !== null ? formatCurrency(summary.averageTicket) : '—'"
-              caption="Faturamento ÷ vendas"
-              :change="change(summary.averageTicket, previous?.averageTicket)"
-              :compared-to="comparedTo"
-            />
-            <StatTile
-              label="Faturamento"
-              :value="formatCurrency(summary.revenue, { compact: true })"
-              :caption="summary.agreement.sales > 0 ? `${formatCurrency(summary.agreement.revenue, { compact: true })} em convênio` : undefined"
-              :change="change(summary.revenue, previous?.revenue)"
-              :compared-to="comparedTo"
-            />
-            <StatTile
-              label="Recebido"
-              :value="formatCurrency(summary.paid.revenue, { compact: true })"
-              :caption="`${formatCurrency(summary.pending.revenue, { compact: true })} pendentes em ${formatInteger(summary.pending.sales)} vendas`"
-              :change="change(summary.paid.revenue, previous?.paid.revenue)"
-              :compared-to="comparedTo"
-            />
-            <StatTile
-              label="Perdido em cancelamentos"
-              :value="formatCurrency(summary.cancelled.revenue, { compact: true })"
-              :caption="summary.cancellationRate !== null ? `${formatInteger(summary.cancelled.sales)} vendas, ${formatPercent(summary.cancellationRate)} do total` : undefined"
-              :change="change(summary.cancelled.revenue, previous?.cancelled.revenue)"
-              :compared-to="comparedTo"
-              :higher-is-better="false"
+              v-for="indicator in indicators.slice(1)"
+              :key="indicator.label"
+              v-bind="indicator"
+              :compared-to="vs"
             />
           </div>
         </section>
@@ -296,8 +270,8 @@ function exportReport() {
           </template>
           <ColumnChart
             :key="store.granularity"
-            :data="trendColumns"
-            :ticks="trendTicks"
+            :data="trendColumns(overview, store.granularity)"
+            :ticks="trendTicks(overview, store.granularity)"
             :format-axis="formatInteger"
             :label="`Gráfico de colunas das vendas por ${store.granularity === 'day' ? 'dia' : 'semana'}. Os valores estão em Ver como tabela.`"
           />
@@ -318,12 +292,12 @@ function exportReport() {
               </thead>
               <tbody class="tabular-nums">
                 <tr
-                  v-for="bucket in buckets"
+                  v-for="bucket in bucketsOf(overview, store.granularity)"
                   :key="bucket.start"
                   class="border-b last:border-0"
                 >
                   <td class="py-1.5">
-                    {{ bucketLabel(bucket) }}
+                    {{ bucketLabel(bucket, store.granularity) }}
                   </td>
                   <td class="py-1.5 text-right">
                     {{ formatInteger(bucket.sales) }}
@@ -343,7 +317,7 @@ function exportReport() {
           description="Vendas de cada vendedor no mês. Clique num vendedor para filtrar o painel."
         >
           <RankedBars
-            :rows="sellerRows"
+            :rows="sellerRows(overview)"
             :highlight="store.sellerCode"
             selectable
             label="Vendas por vendedor"

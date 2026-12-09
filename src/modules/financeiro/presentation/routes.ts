@@ -7,4 +7,10 @@ export const financeRoutes: RouteRecordRaw[] = [
     component: () => import('./pages/FinanceDashboardPage.vue'),
     meta: { title: 'Financeiro', roles: ['admin'] },
   },
+  {
+    path: '/financeiro/agenda',
+    name: 'finance-payables',
+    component: () => import('./pages/FinancePayablesPage.vue'),
+    meta: { title: 'Agenda de pagamentos', roles: ['admin'] },
+  },
 ]

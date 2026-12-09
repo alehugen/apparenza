@@ -2,6 +2,7 @@ import {
   formatCurrency,
   formatInteger,
   formatLongDate,
+  formatMonth,
   formatMultiplier,
   formatPercent,
   formatSignedPercent,
@@ -35,6 +36,11 @@ describe('format', () => {
     expect(formatSignedPercent(0.042)).toBe('+4,2%')
     expect(formatSignedPercent(-0.1)).toBe('−10,0%')
     expect(formatSignedPercent(0)).toBe('0,0%')
+  })
+
+  it('formata o mês por extenso, com ou sem o ano', () => {
+    expect(formatMonth({ year: 2026, month: 11 })).toBe('novembro')
+    expect(formatMonth({ year: 2026, month: 11 }, { withYear: true })).toBe('Novembro de 2026')
   })
 
   it('formata datas AAAA-MM-DD por extenso, sem virar o dia pelo fuso', () => {

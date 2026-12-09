@@ -18,7 +18,7 @@ interface ModuleEntry {
 const modules: ModuleEntry[] = [
   {
     name: 'Financeiro',
-    summary: 'Faturamento, markup, custos e margem do mês.',
+    summary: 'Faturamento, markup e margem do mês, e a agenda de pagamentos.',
     icon: PhCoins,
     route: 'finance',
     roles: ['admin'],

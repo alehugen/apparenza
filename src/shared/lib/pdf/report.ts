@@ -1,0 +1,32 @@
+import type { ChartColor } from '@/shared/ui/segmented-bar'
+
+/** Relatório em PDF: o que cada painel quer imprimir, sem saber como o PDF é desenhado. */
+export interface PdfReport {
+  title: string
+  /** Filtros aplicados (ex.: "Novembro de 2026, todos os vendedores"). */
+  subtitle: string
+  generatedAt: Date
+  /** Dados simulados: o PDF avisa, como a tela (skill dataviz). */
+  demo: boolean
+  sections: PdfSection[]
+}
+
+export type PdfSection =
+  | { kind: 'stats'; items: { label: string; value: string; caption?: string }[] }
+  | {
+      kind: 'columns'
+      title: string
+      description?: string
+      data: { tick: string; value: number }[]
+      /** Índices com rótulo no eixo x; sem isso, todos. */
+      ticks?: number[]
+      formatAxis: (value: number) => string
+    }
+  | { kind: 'bars'; title: string; description?: string; rows: { label: string; value: number; display: string }[] }
+  | {
+      kind: 'segments'
+      title: string
+      description?: string
+      parts: { label: string; share: number; amount: string; color: ChartColor }[]
+    }
+  | { kind: 'table'; title: string; head: string[]; body: string[][]; align?: ('left' | 'right')[] }
