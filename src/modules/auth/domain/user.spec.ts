@@ -1,4 +1,4 @@
-import { canAccess, isRole, type User } from './user'
+import { canAccess, initialsOf, isRole, type User } from './user'
 
 const operacional: User = { id: '1', email: 'op@apparenza.com.br', name: 'Op', role: 'operacional' }
 const admin: User = { ...operacional, id: '2', role: 'admin' }
@@ -29,5 +29,13 @@ describe('canAccess', () => {
 
   it('admin acessa tudo', () => {
     expect(canAccess(admin, ['operacional'])).toBe(true)
+  })
+})
+
+describe('initialsOf', () => {
+  it('usa as duas primeiras palavras do nome', () => {
+    expect(initialsOf('ana maria souza')).toBe('AM')
+    expect(initialsOf('  Bia  ')).toBe('B')
+    expect(initialsOf('')).toBe('')
   })
 })

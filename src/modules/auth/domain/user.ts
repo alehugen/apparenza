@@ -17,3 +17,13 @@ export function canAccess(user: User | null, roles: readonly Role[] = []): boole
   if (!user) return false
   return roles.length === 0 || user.role === 'admin' || roles.includes(user.role)
 }
+
+/** Iniciais para o avatar: as duas primeiras palavras do nome ("Ana Souza" vira "AS"). */
+export function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('')
+}

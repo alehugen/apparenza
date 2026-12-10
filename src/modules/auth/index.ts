@@ -14,4 +14,4 @@ export const useAuthStore = createAuthStore(repository)
 export { authRoutes } from './presentation/routes'
 export { resolveAccess, type AccessMeta } from './presentation/authGuard'
 export { roleLabels } from './presentation/roleLabels'
-export type { Role } from './domain/user'
+export { initialsOf, type Role } from './domain/user'

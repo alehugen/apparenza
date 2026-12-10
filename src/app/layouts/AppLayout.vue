@@ -3,7 +3,7 @@ import { PhSidebarSimple, PhSignOut } from '@phosphor-icons/vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { roleLabels, useAuthStore } from '@/modules/auth'
+import { initialsOf, roleLabels, useAuthStore } from '@/modules/auth'
 import { BrandLogo } from '@/shared/ui/brand-logo'
 import { OfflineBanner } from '@/shared/ui/offline-banner'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
@@ -25,14 +25,7 @@ function isCurrent(name: string) {
   const path = router.resolve({ name }).path
   return path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`)
 }
-const initials = computed(() =>
-  (auth.user?.name ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join(''),
-)
+const initials = computed(() => initialsOf(auth.user?.name ?? ''))
 
 // Sessão encerrada (logout em outra aba, token expirado): volta para o login.
 watch(
@@ -209,7 +202,10 @@ const sidebarLabel = computed(() => [
         </div>
       </aside>
 
-      <header class="sticky top-0 z-30 border-b bg-background/95 pt-safe backdrop-blur md:hidden">
+      <header
+        data-app-header
+        class="sticky top-0 z-30 border-b bg-background/95 pt-safe backdrop-blur md:hidden"
+      >
         <RouterLink
           :to="{ name: 'home' }"
           class="flex h-14 items-center gap-3 px-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

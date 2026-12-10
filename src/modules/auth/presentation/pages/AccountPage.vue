@@ -9,19 +9,13 @@ import { InstallApp } from '@/shared/ui/install-app'
 import { PageHeader } from '@/shared/ui/page-header'
 import { ThemeSwitcher } from '@/shared/ui/theme-switcher'
 import { useAuthStore } from '../..'
+import { initialsOf } from '../../domain/user'
 import { roleLabels } from '../roleLabels'
 
 const auth = useAuthStore()
 const router = useRouter()
 
-const initials = computed(() =>
-  (auth.user?.name ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join(''),
-)
+const initials = computed(() => initialsOf(auth.user?.name ?? ''))
 
 async function logout() {
   await auth.logout()
