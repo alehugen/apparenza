@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { FilterBar } from '@/shared/ui/filter-bar'
 import { ColumnChart } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PeriodPicker } from '@/shared/ui/period-picker'
@@ -90,7 +91,7 @@ async function exportPdf() {
     />
 
     <!-- Filtros numa linha só, acima de tudo o que eles afetam. -->
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <FilterBar>
       <PeriodPicker
         :period="store.period"
         :can-go-next="store.canGoNext"
@@ -150,7 +151,7 @@ async function exportPdf() {
           {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
         </Button>
       </div>
-    </div>
+    </FilterBar>
 
     <Alert
       v-if="store.status === 'error'"

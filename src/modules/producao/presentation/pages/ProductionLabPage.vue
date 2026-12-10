@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { FilterBar } from '@/shared/ui/filter-bar'
 import { ColumnChart } from '@/shared/ui/column-chart'
 import { MeterList } from '@/shared/ui/meter-list'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -52,7 +53,7 @@ async function exportPdf() {
       label="Seções da Produção"
     />
 
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <FilterBar>
       <PeriodPicker
         :period="store.period"
         :can-go-next="store.canGoNext"
@@ -81,7 +82,7 @@ async function exportPdf() {
         />
         {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
       </Button>
-    </div>
+    </FilterBar>
 
     <Alert
       v-if="store.status === 'error'"

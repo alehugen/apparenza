@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { FilterBar } from '@/shared/ui/filter-bar'
 import { ColumnChart } from '@/shared/ui/column-chart'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageTabs } from '@/shared/ui/page-tabs'
@@ -114,7 +115,7 @@ async function exportPdf() {
     />
 
     <!-- Filtros numa linha só: valem para tudo abaixo. -->
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <FilterBar>
       <Select v-model="branchFilter">
         <SelectTrigger
           aria-label="Filial"
@@ -188,7 +189,7 @@ async function exportPdf() {
           {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
         </Button>
       </div>
-    </div>
+    </FilterBar>
 
     <Alert
       v-if="store.status === 'error'"
@@ -410,7 +411,7 @@ async function exportPdf() {
         ref="agendaSection"
         data-test="agenda"
         aria-labelledby="agenda-title"
-        class="mt-6 scroll-mt-20 rounded-2xl border bg-card p-5 md:p-6"
+        class="mt-6 scroll-mt-36 md:scroll-mt-24 rounded-2xl border bg-card p-5 md:p-6"
       >
         <header class="flex flex-wrap items-center justify-between gap-3">
           <div>

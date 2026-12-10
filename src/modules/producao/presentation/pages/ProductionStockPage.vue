@@ -18,6 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { FilterBar } from '@/shared/ui/filter-bar'
 import { Input } from '@/shared/ui/input'
 import { MeterList } from '@/shared/ui/meter-list'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -113,7 +114,7 @@ async function exportPdf() {
     />
 
     <!-- Filtros numa linha só: valem para a lista e as exportações. -->
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <FilterBar>
       <Select v-model="categoryFilter">
         <SelectTrigger
           aria-label="Categoria"
@@ -143,7 +144,7 @@ async function exportPdf() {
         <PhWarning aria-hidden="true" />
         Só o que pede atenção
       </Button>
-      <div class="relative w-full sm:w-64">
+      <div class="relative w-64">
         <PhMagnifyingGlass
           class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -188,7 +189,7 @@ async function exportPdf() {
           {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
         </Button>
       </div>
-    </div>
+    </FilterBar>
 
     <Alert
       v-if="store.status === 'error'"
@@ -379,7 +380,7 @@ async function exportPdf() {
       <section
         ref="itemsSection"
         aria-labelledby="itens-titulo"
-        class="mt-6 scroll-mt-20 rounded-2xl border bg-card p-5 md:p-6"
+        class="mt-6 scroll-mt-36 md:scroll-mt-24 rounded-2xl border bg-card p-5 md:p-6"
       >
         <header class="flex flex-wrap items-baseline justify-between gap-2">
           <h2
