@@ -35,9 +35,10 @@ export function usePwaInstall() {
   async function install() {
     const prompt = deferredPrompt.value
     if (!prompt) return
+    // O convite só pode ser usado uma vez: um segundo toque não chama o navegador de novo.
+    deferredPrompt.value = null
     await prompt.prompt()
     const { outcome } = await prompt.userChoice
-    deferredPrompt.value = null
     if (outcome === 'accepted') installed.value = true
   }
 
