@@ -60,8 +60,9 @@ function niceStep(raw: number) {
 const generatedLabel = (date: Date) =>
   new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 
-export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
-  const doc = new libs.jsPDF({ unit: 'mm', format: 'a4' })
+/** `compress: false` só para testes que leem o texto do PDF. */
+export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo, { compress = true } = {}) {
+  const doc = new libs.jsPDF({ unit: 'mm', format: 'a4', compress })
   const left = PAGE.margin
   const right = PAGE.width - PAGE.margin
   const bottom = PAGE.height - PAGE.margin - FOOTER_SPACE
@@ -119,7 +120,8 @@ export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
   if (logo) {
     const logoWidth = 42
     const logoHeight = (logoWidth * logo.height) / logo.width
-    doc.addImage(logo.data, 'PNG', left, y, logoWidth, logoHeight)
+    // Sem compressão, o PNG do logo entra cru no PDF (~2 MB).
+    doc.addImage(logo.data, 'PNG', left, y, logoWidth, logoHeight, 'logo', 'FAST')
     y += logoHeight + 7
   }
   font(8, 'normal', COLORS.muted)
