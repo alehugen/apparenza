@@ -1,4 +1,4 @@
-import type { ChartColor } from '@/shared/ui/segmented-bar'
+import type { ChartColor } from '@/shared/lib/chartColors'
 import type { CompositionKey } from '../domain/financeSummary'
 
 /** Nome e cor de cada parte, na ordem fixa da paleta validada (adjacentes distinguíveis). */

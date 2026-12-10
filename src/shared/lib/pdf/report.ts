@@ -1,4 +1,4 @@
-import type { ChartColor } from '@/shared/ui/segmented-bar'
+import type { ChartColor } from '@/shared/lib/chartColors'
 
 /** Relatório em PDF: o que cada painel quer imprimir, sem saber como o PDF é desenhado. */
 export interface PdfReport {
