@@ -1,22 +1,32 @@
 <script setup lang="ts">
-import { PhArrowClockwise, PhFilePdf, PhFlask, PhSpinnerGap, PhWarningCircle } from '@phosphor-icons/vue'
-import { computed, onMounted, ref } from 'vue'
-import { formatInteger, formatLongDate, formatMonth, formatPercent } from '@/shared/lib/format'
+import { computed, onMounted } from 'vue'
+import { formatInteger, formatMonth } from '@/shared/lib/format'
 import { exportReportPdf } from '@/shared/lib/pdf'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
-import { FilterBar } from '@/shared/ui/filter-bar'
 import { ColumnChart } from '@/shared/ui/column-chart'
+import { DashboardSkeleton } from '@/shared/ui/dashboard-skeleton'
+import { DataTable } from '@/shared/ui/data-table'
+import { DemoBadge } from '@/shared/ui/demo-badge'
+import { ExportButton } from '@/shared/ui/export-button'
+import { FilterBar } from '@/shared/ui/filter-bar'
+import { LoadError } from '@/shared/ui/load-error'
 import { MeterList } from '@/shared/ui/meter-list'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageTabs } from '@/shared/ui/page-tabs'
 import { PeriodPicker } from '@/shared/ui/period-picker'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { StatTile } from '@/shared/ui/stat-tile'
+import { StatSummary } from '@/shared/ui/stat-summary'
 import { isProductionDemo, useLabStore } from '../..'
-import { labColumns, labComparedTo, labIndicators, labReport, labReportFilename, labTicks, sectorMeters } from '../labView'
+import {
+  labColumns,
+  labComparedTo,
+  labDailyTable,
+  labIndicators,
+  labReport,
+  labReportFilename,
+  labTicks,
+  sectorMeters,
+  sectorTable,
+} from '../labView'
 import { productionTabs } from '../productionTabs'
 
 const store = useLabStore()
@@ -26,19 +36,11 @@ onMounted(() => {
 })
 
 const overview = computed(() => store.overview)
-const indicators = computed(() => (overview.value ? labIndicators(overview.value) : []))
-const vs = computed(() => (overview.value ? labComparedTo(overview.value) : ''))
 const hasProduction = computed(() => (overview.value?.summary.formulas ?? 0) > 0)
 
-const exporting = ref(false)
-async function exportPdf() {
+function exportPdf() {
   if (!overview.value) return
-  exporting.value = true
-  try {
-    await exportReportPdf(labReport(overview.value, { demo: isProductionDemo }), labReportFilename(overview.value.period))
-  } finally {
-    exporting.value = false
-  }
+  return exportReportPdf(labReport(overview.value, { demo: isProductionDemo }), labReportFilename(overview.value.period))
 }
 </script>
 
@@ -60,58 +62,26 @@ async function exportPdf() {
         @previous="store.goToPrevious()"
         @next="store.goToNext()"
       />
-      <Badge
-        v-if="isProductionDemo"
-        variant="secondary"
-        class="h-8 gap-1.5 rounded-full px-3"
-      >
-        <PhFlask aria-hidden="true" />
-        Dados de demonstração
-      </Badge>
-      <Button
+      <DemoBadge v-if="isProductionDemo" />
+      <ExportButton
         data-test="export-pdf"
-        variant="outline"
+        format="pdf"
         class="ml-auto"
-        :disabled="!hasProduction || exporting"
-        @click="exportPdf"
-      >
-        <component
-          :is="exporting ? PhSpinnerGap : PhFilePdf"
-          :class="exporting && 'animate-spin'"
-          aria-hidden="true"
-        />
-        {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
-      </Button>
+        :disabled="!hasProduction"
+        :action="exportPdf"
+      />
     </FilterBar>
 
-    <Alert
-      v-if="store.status === 'error'"
-      variant="destructive"
-      class="mb-6"
-    >
-      <PhWarningCircle aria-hidden="true" />
-      <AlertTitle>{{ store.error }}</AlertTitle>
-      <AlertDescription>
-        <Button
-          variant="outline"
-          class="mt-2"
-          @click="store.load()"
-        >
-          <PhArrowClockwise aria-hidden="true" />
-          Tentar de novo
-        </Button>
-      </AlertDescription>
-    </Alert>
+    <LoadError
+      v-if="store.status === 'error' && store.error"
+      :message="store.error"
+      @retry="store.load()"
+    />
 
-    <div
+    <DashboardSkeleton
       v-if="!overview && store.status === 'loading'"
-      role="status"
-      class="space-y-6"
-    >
-      <span class="sr-only">Carregando a produção…</span>
-      <Skeleton class="h-40 rounded-2xl" />
-      <Skeleton class="h-80 rounded-2xl" />
-    </div>
+      label="Carregando a produção…"
+    />
 
     <div
       v-else-if="overview"
@@ -132,30 +102,11 @@ async function exportPdf() {
       </div>
 
       <template v-else>
-        <section
-          aria-label="Resumo da produção"
-          class="grid gap-x-10 gap-y-8 rounded-2xl border bg-card p-6 md:p-8 lg:grid-cols-[1.15fr_2fr]"
-        >
-          <div
-            data-test="hero"
-            class="lg:border-r lg:pr-10"
-          >
-            <StatTile
-              v-if="indicators[0]"
-              hero
-              v-bind="indicators[0]"
-              :compared-to="vs"
-            />
-          </div>
-          <div class="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
-            <StatTile
-              v-for="indicator in indicators.slice(1)"
-              :key="indicator.label"
-              v-bind="indicator"
-              :compared-to="vs"
-            />
-          </div>
-        </section>
+        <StatSummary
+          label="Resumo da produção"
+          :indicators="labIndicators(overview)"
+          :compared-to="labComparedTo(overview)"
+        />
 
         <div class="mt-6 grid gap-6 lg:grid-cols-5">
           <ChartCard
@@ -170,32 +121,7 @@ async function exportPdf() {
               label="Gráfico de colunas das fórmulas produzidas por dia. Os valores estão em Ver como tabela."
             />
             <template #table>
-              <table class="w-full text-sm">
-                <thead class="text-left text-muted-foreground">
-                  <tr class="border-b">
-                    <th class="py-2 font-medium">
-                      Dia
-                    </th>
-                    <th class="py-2 text-right font-medium">
-                      Fórmulas
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="tabular-nums">
-                  <tr
-                    v-for="day in overview.daily"
-                    :key="day.date"
-                    class="border-b last:border-0"
-                  >
-                    <td class="py-1.5">
-                      {{ formatLongDate(day.date) }}
-                    </td>
-                    <td class="py-1.5 text-right">
-                      {{ formatInteger(day.formulas) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <DataTable v-bind="labDailyTable(overview)" />
             </template>
           </ChartCard>
 
@@ -209,38 +135,7 @@ async function exportPdf() {
               label="Uso da capacidade por setor"
             />
             <template #table>
-              <table class="w-full text-sm">
-                <thead class="text-left text-muted-foreground">
-                  <tr class="border-b">
-                    <th class="py-2 font-medium">
-                      Setor
-                    </th>
-                    <th class="py-2 text-right font-medium">
-                      Fórmulas
-                    </th>
-                    <th class="py-2 text-right font-medium">
-                      Uso
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="tabular-nums">
-                  <tr
-                    v-for="load in overview.loads"
-                    :key="load.sector.id"
-                    class="border-b last:border-0"
-                  >
-                    <td class="py-1.5">
-                      {{ load.sector.name }}
-                    </td>
-                    <td class="py-1.5 text-right">
-                      {{ formatInteger(load.formulas) }}
-                    </td>
-                    <td class="py-1.5 text-right">
-                      {{ load.utilization === null ? '—' : formatPercent(load.utilization) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <DataTable v-bind="sectorTable(overview)" />
             </template>
           </ChartCard>
         </div>

@@ -1,6 +1,7 @@
 import type { CsvCell } from '@/shared/lib/csv'
 import { formatDate, formatInteger, plural } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
+import type { TableModel } from '@/shared/lib/table'
 import type { MeterRow } from '@/shared/ui/meter-list'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
 import type { StockPosition } from '../application/production'
@@ -86,6 +87,17 @@ export function capacityMeters({ capacity }: StockPosition): MeterRow[] {
     }
   })
 }
+
+export const capacityTable = ({ capacity }: StockPosition): TableModel => ({
+  head: ['Setor', 'Fórmulas por dia', 'Fórmulas possíveis', 'Limitado por'],
+  align: ['left', 'right', 'right', 'left'],
+  body: capacity.map((row) => [
+    row.sector.name,
+    formatInteger(Math.round(row.averagePerDay)),
+    row.formulas === null ? '—' : formatInteger(row.formulas),
+    row.bottleneck?.name ?? '—',
+  ]),
+})
 
 export const consumptionLabel = (row: ItemAnalysis) =>
   row.dailyConsumption > 0 ? `${formatQuantity(row.dailyConsumption, row.item.unit)}/dia` : '—'

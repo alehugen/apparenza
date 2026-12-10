@@ -2,6 +2,7 @@ import { periodKey, type Period } from '@/shared/domain/period'
 import { change } from '@/shared/domain/ratio'
 import { formatInteger, formatLongDate, formatMonth, formatPercent, formatPreviousMonth } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
+import type { TableModel } from '@/shared/lib/table'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { MeterRow } from '@/shared/ui/meter-list'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
@@ -66,6 +67,24 @@ export const sectorMeters = ({ loads }: LabOverview): MeterRow[] =>
     }
   })
 
+export const labDailyTable = ({ daily }: LabOverview): TableModel => ({
+  head: ['Dia', 'Fórmulas'],
+  align: ['left', 'right'],
+  body: daily.map((day) => [formatLongDate(day.date), formatInteger(day.formulas)]),
+})
+
+export const sectorTable = ({ loads }: LabOverview): TableModel => ({
+  head: ['Setor', 'Fórmulas', 'Média por dia útil', 'Capacidade por dia', 'Uso'],
+  align: ['left', 'right', 'right', 'right', 'right'],
+  body: loads.map((load) => [
+    load.sector.name,
+    formatInteger(load.formulas),
+    load.averagePerDay === null ? '—' : formatInteger(Math.round(load.averagePerDay)),
+    formatInteger(load.sector.dailyCapacity),
+    load.utilization === null ? '—' : formatPercent(load.utilization),
+  ]),
+})
+
 export function labReport(overview: LabOverview, { generatedAt = new Date(), demo = false } = {}): PdfReport {
   return {
     title: 'Produção do laboratório',
@@ -76,19 +95,7 @@ export function labReport(overview: LabOverview, { generatedAt = new Date(), dem
       { kind: 'stats', items: labIndicators(overview).map(({ label, value, caption }) => ({ label, value, caption })) },
       { kind: 'columns', title: 'Fórmulas por dia', data: labColumns(overview), ticks: labTicks(overview), formatAxis: formatInteger },
       { kind: 'meters', title: 'Uso da capacidade por setor', rows: sectorMeters(overview) },
-      {
-        kind: 'table',
-        title: 'Setores em detalhe',
-        head: ['Setor', 'Fórmulas', 'Média por dia útil', 'Capacidade por dia', 'Uso'],
-        align: ['left', 'right', 'right', 'right', 'right'],
-        body: overview.loads.map((load) => [
-          load.sector.name,
-          formatInteger(load.formulas),
-          load.averagePerDay === null ? '—' : formatInteger(Math.round(load.averagePerDay)),
-          formatInteger(load.sector.dailyCapacity),
-          load.utilization === null ? '—' : formatPercent(load.utilization),
-        ]),
-      },
+      { kind: 'table', title: 'Setores em detalhe', ...sectorTable(overview) },
     ],
   }
 }
