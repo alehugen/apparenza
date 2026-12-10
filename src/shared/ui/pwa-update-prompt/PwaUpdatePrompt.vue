@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PhArrowsClockwise } from '@phosphor-icons/vue'
+import { PhArrowsClockwise, PhSpinnerGap } from '@phosphor-icons/vue'
 import { usePwaUpdate } from '@/shared/composables/usePwaUpdate'
 import { Button } from '@/shared/ui/button'
 
-const { needRefresh, update, dismiss } = usePwaUpdate()
+const { needRefresh, updating, update, dismiss } = usePwaUpdate()
 </script>
 
 <template>
@@ -23,15 +23,22 @@ const { needRefresh, update, dismiss } = usePwaUpdate()
       <Button
         data-test="dismiss"
         variant="ghost"
+        :disabled="updating"
         @click="dismiss"
       >
         Depois
       </Button>
       <Button
         data-test="update"
+        :disabled="updating"
         @click="update"
       >
-        Atualizar
+        <PhSpinnerGap
+          v-if="updating"
+          class="animate-spin"
+          aria-hidden="true"
+        />
+        {{ updating ? 'Atualizando…' : 'Atualizar' }}
       </Button>
     </div>
   </div>

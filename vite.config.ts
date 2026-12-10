@@ -30,7 +30,9 @@ export default defineConfig({
         background_color: '#fbf8f3',
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // Sem webmanifest: o plugin já põe o manifest no precache; repetir com outra revisão
+        // faz o Workbox lançar add-to-cache-list-conflicting-entries e o precache inteiro falha.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
         // Sem runtimeCaching: requisições ao Supabase nunca passam pelo cache do service worker.
