@@ -32,12 +32,20 @@ function start() {
 
   const query = window.matchMedia('(prefers-color-scheme: dark)')
   systemDark.value = query.matches
-  query.addEventListener('change', (event) => {
+  const onSchemeChange = (event: MediaQueryListEvent) => {
     systemDark.value = event.matches
-  })
+  }
+  query.addEventListener('change', onSchemeChange)
 
   // Escopo destacado: o watcher não pode morrer com o primeiro componente que chamou useTheme().
-  effectScope(true).run(() => watch(resolvedTheme, applyTheme, { immediate: true }))
+  const scope = effectScope(true)
+  scope.run(() => watch(resolvedTheme, applyTheme, { immediate: true }))
+
+  // No desenvolvimento, o HMR recarrega este módulo: desfaz o que a instância antiga registrou.
+  import.meta.hot?.dispose(() => {
+    scope.stop()
+    query.removeEventListener('change', onSchemeChange)
+  })
 }
 
 function setTheme(id: string) {

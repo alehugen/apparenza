@@ -3,10 +3,14 @@ import { useOnline as useVueUseOnline } from '@vueuse/core'
 import { effectScope } from 'vue'
 
 let online: Readonly<Ref<boolean>> | undefined
+// Escopo destacado: os listeners não podem morrer com o primeiro componente que chamou.
+const scope = effectScope(true)
 
 /** Estado da conexão, compartilhado pelo app inteiro. */
 export function useOnline() {
-  // Escopo destacado: os listeners não podem morrer com o primeiro componente que chamou.
-  online ??= effectScope(true).run(() => useVueUseOnline())!
+  online ??= scope.run(() => useVueUseOnline())!
   return online
 }
+
+// No desenvolvimento, o HMR recarrega este módulo: remove os listeners da instância antiga.
+import.meta.hot?.dispose(() => scope.stop())
