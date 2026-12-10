@@ -25,6 +25,7 @@ export function formatQuantity(value: number, unit: string) {
 
 export function coverageLabel(days: number | null) {
   if (days === null) return 'Sem consumo'
+  if (days <= 0) return 'Esgotado'
   if (days < 1) return 'Menos de 1 dia'
   return plural(Math.round(days), 'dia', 'dias')
 }

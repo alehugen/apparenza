@@ -61,6 +61,7 @@ describe('stockView', () => {
     expect(formatQuantity(6000, 'un')).toBe('6.000 un')
     expect(formatQuantity(12.5, 'g')).toBe('12,5 g')
     expect(coverageLabel(null)).toBe('Sem consumo')
+    expect(coverageLabel(0)).toBe('Esgotado')
     expect(coverageLabel(0.4)).toBe('Menos de 1 dia')
     expect(coverageLabel(12.6)).toBe('13 dias')
     expect(expiryLabel(-3)).toBe('Venceu há 3 dias')
