@@ -50,6 +50,7 @@ src/
     auth/        login, sessão, papéis e guard de rotas
     financeiro/  painel financeiro do mês e agenda de pagamentos (só admin), com dados de demonstração
     comercial/   vendas por vendedor, dia e semana, com exportação CSV
+    producao/    estoque no ritmo da produção e capacidade do laboratório (só admin)
   shared/     domain (Result, Period, datas), lib (formatos, CSV, PDF), infrastructure (cliente Supabase), ui (design system), composables
 docs/design-system.md
 supabase/migrations/

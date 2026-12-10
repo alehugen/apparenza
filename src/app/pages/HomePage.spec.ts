@@ -15,10 +15,11 @@ async function mountAs(index: number) {
 describe('HomePage', () => {
   it('admin vê o Financeiro como módulo disponível', async () => {
     const wrapper = await mountAs(0)
-    const link = wrapper.findAllComponents(RouterLinkStub)[0]!
+    const links = wrapper.findAllComponents(RouterLinkStub)
 
-    expect(link.props('to')).toEqual({ name: 'finance' })
-    expect(link.text()).toContain('Financeiro')
+    expect(links.map((link) => link.props('to'))).toEqual([{ name: 'finance' }, { name: 'production' }, { name: 'sales' }])
+    expect(links[0]!.text()).toContain('Financeiro')
+    expect(wrapper.text()).not.toContain('Em construção')
   })
 
   it('o operacional não vê o Financeiro, mas abre o Comercial', async () => {
@@ -26,7 +27,7 @@ describe('HomePage', () => {
     const links = wrapper.findAllComponents(RouterLinkStub)
 
     expect(wrapper.text()).not.toContain('Financeiro')
-    expect(wrapper.text()).toContain('Produção')
+    expect(wrapper.text()).not.toContain('Produção')
     expect(links.map((link) => link.props('to'))).toEqual([{ name: 'sales' }])
   })
 })

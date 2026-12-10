@@ -30,6 +30,7 @@ describe('AppLayout', () => {
     expect(nav.text()).toContain('Conta')
     expect(nav.text()).toContain('Financeiro')
     expect(nav.text()).toContain('Comercial')
+    expect(nav.text()).toContain('Produção')
     expect(wrapper.get('main').text()).toContain('conteúdo')
   })
 

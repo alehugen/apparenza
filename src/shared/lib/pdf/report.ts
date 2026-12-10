@@ -29,4 +29,11 @@ export type PdfSection =
       description?: string
       parts: { label: string; share: number; amount: string; color: ChartColor }[]
     }
+  | {
+      kind: 'meters'
+      title: string
+      description?: string
+      /** `value` de 0 a 1; `tone` vira cor e também texto (status nunca só pela cor). */
+      rows: { label: string; value: number; display: string; detail?: string; tone: 'ok' | 'warning' | 'critical' }[]
+    }
   | { kind: 'table'; title: string; head: string[]; body: string[][]; align?: ('left' | 'right')[] }

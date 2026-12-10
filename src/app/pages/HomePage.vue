@@ -23,7 +23,13 @@ const modules: ModuleEntry[] = [
     route: 'finance',
     roles: ['admin'],
   },
-  { name: 'Produção', summary: 'Estoque e capacidade de produção do laboratório.', icon: PhFlask },
+  {
+    name: 'Produção',
+    summary: 'Estoque dos insumos no ritmo da produção e capacidade do laboratório.',
+    icon: PhFlask,
+    route: 'production',
+    roles: ['admin'],
+  },
   {
     name: 'Comercial',
     summary: 'Vendas por vendedor, por dia e por semana, com exportação.',
@@ -49,7 +55,7 @@ const visibleModules = computed(() => modules.filter((module) => auth.can(module
       {{ greetingFor(now.getHours()) }}, {{ firstName }}.
     </h1>
     <p class="mt-3 max-w-prose animate-in text-muted-foreground duration-700 ease-soft fill-mode-both delay-150 fade-in slide-in-from-bottom-2">
-      Escolha um módulo para começar. Os que ainda estão em construção entram aqui conforme ficarem prontos.
+      Escolha um módulo para começar.
     </p>
 
     <section

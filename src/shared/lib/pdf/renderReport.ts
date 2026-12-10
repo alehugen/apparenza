@@ -29,6 +29,7 @@ const COLORS = {
   track: hex('#f4ede3'),
   stripe: hex('#fbf8f3'),
   warning: hex('#9a6a12'),
+  destructive: hex('#b42318'),
   label: hex('#ffffff'),
   'chart-1': hex('#a02d47'),
   'chart-2': hex('#b6770b'),
@@ -60,8 +61,9 @@ function niceStep(raw: number) {
 const generatedLabel = (date: Date) =>
   new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 
-export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
-  const doc = new libs.jsPDF({ unit: 'mm', format: 'a4' })
+/** `compress: false` só para testes que leem o texto do PDF. */
+export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo, { compress = true } = {}) {
+  const doc = new libs.jsPDF({ unit: 'mm', format: 'a4', compress })
   const left = PAGE.margin
   const right = PAGE.width - PAGE.margin
   const bottom = PAGE.height - PAGE.margin - FOOTER_SPACE
@@ -119,7 +121,8 @@ export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
   if (logo) {
     const logoWidth = 42
     const logoHeight = (logoWidth * logo.height) / logo.width
-    doc.addImage(logo.data, 'PNG', left, y, logoWidth, logoHeight)
+    // Sem compressão, o PNG do logo entra cru no PDF (~2 MB).
+    doc.addImage(logo.data, 'PNG', left, y, logoWidth, logoHeight, 'logo', 'FAST')
     y += logoHeight + 7
   }
   font(8, 'normal', COLORS.muted)
@@ -261,6 +264,34 @@ export function renderReport(report: PdfReport, libs: PdfLibs, logo?: PdfLogo) {
         text(part.amount, columnX + columnWidth - 6, rowY, { align: 'right' })
       })
       y += legendRows * 6 + 4
+    },
+
+    meters: (section: Extract<PdfSection, { kind: 'meters' }>) => {
+      sectionTitle(section.title, section.description)
+      const toneColor = { ok: COLORS['chart-1'], warning: COLORS.warning, critical: COLORS.destructive }
+      const toneLabel = { ok: '', warning: 'Atenção', critical: 'Crítico' }
+      for (const row of section.rows) {
+        const note = [toneLabel[row.tone], row.detail].filter(Boolean).join(': ')
+        const height = note ? 13 : 9
+        ensure(height)
+        font(9, 'bold')
+        text(fitText(row.label, CONTENT - 30), left, y + 3.5)
+        text(row.display, right, y + 3.5, { align: 'right' })
+        // Trilho e preenchimento; a severidade também vai em texto na linha de baixo.
+        doc.setFillColor(...COLORS.track)
+        doc.roundedRect(left, y + 5.5, CONTENT, 2.4, 1.2, 1.2, 'F')
+        const width = Math.min(1, Math.max(0, row.value)) * CONTENT
+        if (width > 0) {
+          doc.setFillColor(...toneColor[row.tone])
+          doc.roundedRect(left, y + 5.5, Math.max(width, 2.4), 2.4, 1.2, 1.2, 'F')
+        }
+        if (note) {
+          font(7.5, row.tone === 'ok' ? 'normal' : 'bold', row.tone === 'ok' ? COLORS.muted : toneColor[row.tone])
+          text(fitText(note, CONTENT), left, y + 11.5)
+        }
+        y += height + 1.5
+      }
+      y += 3
     },
 
     table: (section: Extract<PdfSection, { kind: 'table' }>) => {
