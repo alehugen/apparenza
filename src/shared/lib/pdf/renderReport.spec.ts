@@ -34,11 +34,16 @@ describe('renderReport', () => {
         { kind: 'bars', title: 'Por canal', rows: [{ label: 'WhatsApp', value: 85, display: '85%' }] },
         { kind: 'segments', title: 'Composicao', parts: [{ label: 'Custo', share: 1, amount: 'R$ 1', color: 'chart-1' }] },
         { kind: 'table', title: 'Canais', head: ['Canal', 'Valor'], body: [['Balcao', 'R$ 10']] },
+        {
+          kind: 'meters',
+          title: 'Capacidade',
+          rows: [{ label: 'Capsulas', value: 0.4, display: '12 dias', detail: 'limitado por Pote', tone: 'critical' }],
+        },
       ]),
     )
     const text = doc.output()
 
-    for (const expected of ['Faturamento', 'R$ 661 mil', 'Faturamento por dia', 'WhatsApp', '85%', 'Composicao', 'Balcao']) {
+    for (const expected of ['Faturamento', 'R$ 661 mil', 'Faturamento por dia', 'WhatsApp', '85%', 'Composicao', 'Balcao', 'Capsulas', '12 dias', 'tico: limitado por Pote']) {
       expect(text).toContain(expected)
     }
   })
