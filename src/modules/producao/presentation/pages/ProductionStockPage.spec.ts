@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import ProductionStockPage from './ProductionStockPage.vue'
-import { mountProductionPage } from './testing'
+import { mountPage } from '@/shared/testing/mountPage'
 
 const exportReportPdf = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {})
 vi.mock('@/shared/lib/pdf', () => ({ exportReportPdf: (...args: unknown[]) => exportReportPdf(...args) }))
@@ -10,12 +10,10 @@ vi.mock('@/shared/lib/csv', async (importOriginal) => ({
   downloadCsv: (...args: unknown[]) => downloadCsv(...args),
 }))
 
-const setup = () => mountProductionPage(ProductionStockPage, '/producao')
+const setup = () => mountPage(ProductionStockPage, { path: '/producao', waitFor: '[data-test="hero"]' }).then(({ wrapper }) => wrapper)
 const rows = (wrapper: Awaited<ReturnType<typeof setup>>) => wrapper.findAll('[data-test="stock-row"]')
 
 describe('ProductionStockPage', () => {
-  afterEach(() => document.body.replaceChildren())
-
   it('mostra o que precisa de reposição, as abas e o aviso de demonstração', async () => {
     const wrapper = await setup()
 
