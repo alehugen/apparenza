@@ -59,6 +59,15 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     setupFiles: ['./src/vitest.setup.ts'],
     // Pré-empacota libs com milhares de arquivos para os testes não importarem um por um.
-    deps: { optimizer: { client: { enabled: true, include: ['@phosphor-icons/vue', 'reka-ui', '@vueuse/core'] } } },
+    deps: { optimizer: { client: { enabled: true, include: [
+            '@phosphor-icons/vue',
+            'reka-ui',
+            '@vueuse/core',
+            // Os gráficos importam o Unovis por subcaminho (ColumnChart).
+            '@unovis/vue/components/axis',
+            '@unovis/vue/components/grouped-bar',
+            '@unovis/vue/components/tooltip',
+            '@unovis/vue/containers/xy-container',
+          ] } } },
   },
 })
