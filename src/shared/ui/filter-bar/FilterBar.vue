@@ -2,8 +2,8 @@
 import { useMediaQuery } from '@vueuse/core'
 import { ref, watchEffect } from 'vue'
 
-/** Altura do cabeçalho do celular (h-14), onde a barra gruda abaixo dele. */
-const MOBILE_HEADER_PX = 56
+/** Altura de reserva do cabeçalho do celular (h-14), se ele não for encontrado. */
+const MOBILE_HEADER_FALLBACK_PX = 56
 
 const sentinel = ref<HTMLElement | null>(null)
 const stuck = ref(false)
@@ -14,11 +14,14 @@ const desktop = useMediaQuery('(min-width: 768px)')
 watchEffect((onCleanup) => {
   const element = sentinel.value
   if (!element || typeof IntersectionObserver === 'undefined') return
+  // No celular a barra gruda abaixo do cabeçalho; a altura medida já inclui o notch (pt-safe).
+  const header = document.querySelector<HTMLElement>('[data-app-header]')
+  const offset = desktop.value ? 0 : (header?.offsetHeight || MOBILE_HEADER_FALLBACK_PX)
   const observer = new IntersectionObserver(
     ([entry]) => {
       stuck.value = entry ? !entry.isIntersecting : false
     },
-    { rootMargin: desktop.value ? '0px' : `-${MOBILE_HEADER_PX}px 0px 0px 0px` },
+    { rootMargin: `-${offset}px 0px 0px 0px` },
   )
   observer.observe(element)
   onCleanup(() => observer.disconnect())
