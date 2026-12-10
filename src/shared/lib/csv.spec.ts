@@ -30,7 +30,11 @@ describe('downloadCsv', () => {
     Object.assign(URL, { createObjectURL, revokeObjectURL })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
+    vi.useFakeTimers()
     downloadCsv('vendedores-2026-11.csv', 'conteúdo')
+    expect(revokeObjectURL).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1000)
+    vi.useRealTimers()
 
     const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0]
     expect(blob.type).toBe('text/csv;charset=utf-8')
