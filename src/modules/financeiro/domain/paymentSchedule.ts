@@ -1,8 +1,6 @@
 import { addDays, startOfWeek } from '@/shared/domain/date'
 import type { Payable } from './payable'
 
-export type DueStatus = 'overdue' | 'today' | 'upcoming'
-
 /** Janelas da agenda: vencidas, a partir de hoje (7 ou 30 dias) ou tudo em aberto. */
 export type DueWindow = 'overdue' | 'next7' | 'next30' | 'all'
 
@@ -44,11 +42,6 @@ export interface WeekAmount {
 export interface PayableFilters {
   branch: string | null
   account: string | null
-}
-
-export function dueStatus(payable: Payable, today: string): DueStatus {
-  if (payable.dueDate < today) return 'overdue'
-  return payable.dueDate === today ? 'today' : 'upcoming'
 }
 
 export function inWindow(payable: Payable, window: DueWindow, today: string) {

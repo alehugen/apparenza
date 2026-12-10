@@ -12,6 +12,6 @@ const repository = supabase ? createSupabaseAuthRepository(supabase.auth) : crea
 export const useAuthStore = createAuthStore(repository)
 
 export { authRoutes } from './presentation/routes'
-export { resolveAccess, safeRedirect, type AccessMeta } from './presentation/authGuard'
+export { resolveAccess, type AccessMeta } from './presentation/authGuard'
 export { roleLabels } from './presentation/roleLabels'
-export { canAccess, type Role, type User } from './domain/user'
+export type { Role } from './domain/user'

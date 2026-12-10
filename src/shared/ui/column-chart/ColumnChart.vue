@@ -13,9 +13,8 @@ const props = withDefaults(
     formatAxis: (value: number) => string
     /** Índices marcados no eixo x; sem isso, todos. */
     ticks?: number[]
-    height?: number
   }>(),
-  { ticks: undefined, height: 260 },
+  { ticks: undefined },
 )
 
 const x = (_datum: ColumnDatum, index: number) => index
@@ -50,7 +49,7 @@ const chartVars = {
   >
     <VisXYContainer
       :data="data"
-      :height="height"
+      :height="260"
       :margin="{ top: 8, right: 4, bottom: 0, left: 0 }"
     >
       <VisGroupedBar
