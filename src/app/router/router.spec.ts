@@ -50,6 +50,19 @@ describe('router', () => {
     expect(document.title).toBe('Entrar – Apparenza Hub')
   })
 
+  it('a Produção abre só para admin', async () => {
+    const router = await setup()
+    await useAuthStore().login({ email: admin.email, password: admin.password })
+    await router.push('/producao/laboratorio')
+    expect(router.currentRoute.value.name).toBe('production-lab')
+
+    await useAuthStore().logout()
+    await useAuthStore().login({ email: operacional.email, password: operacional.password })
+    await router.push('/conta')
+    await router.push('/producao')
+    expect(router.currentRoute.value.name).toBe('home')
+  })
+
   it('o Comercial abre para os dois papéis', async () => {
     const router = await setup()
     await useAuthStore().login({ email: operacional.email, password: operacional.password })
