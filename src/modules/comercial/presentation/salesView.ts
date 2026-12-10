@@ -70,10 +70,10 @@ export function salesIndicators(overview: SalesOverview): StatIndicator[] {
   ]
 }
 
-export const bucketsOf = (overview: SalesOverview, granularity: Granularity) =>
+const bucketsOf = (overview: SalesOverview, granularity: Granularity) =>
   granularity === 'day' ? overview.daily : overview.weekly
 
-export const bucketLabel = (bucket: SalesBucket, granularity: Granularity) =>
+const bucketLabel = (bucket: SalesBucket, granularity: Granularity) =>
   granularity === 'day' ? formatLongDate(bucket.start) : `Semana de ${formatShortDay(bucket.start)} a ${formatShortDay(bucket.end)}`
 
 export const trendColumns = (overview: SalesOverview, granularity: Granularity): ColumnDatum[] =>
