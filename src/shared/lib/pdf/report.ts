@@ -1,4 +1,5 @@
 import type { ChartColor } from '@/shared/lib/chartColors'
+import type { TableModel } from '@/shared/lib/table'
 
 /** Relatório em PDF: o que cada painel quer imprimir, sem saber como o PDF é desenhado. */
 export interface PdfReport {
@@ -36,4 +37,4 @@ export type PdfSection =
       /** `value` de 0 a 1; `tone` vira cor e também texto (status nunca só pela cor). */
       rows: { label: string; value: number; display: string; detail?: string; tone: 'ok' | 'warning' | 'critical' }[]
     }
-  | { kind: 'table'; title: string; head: string[]; body: string[][]; align?: ('left' | 'right')[] }
+  | ({ kind: 'table'; title: string } & TableModel)
