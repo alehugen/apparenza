@@ -101,6 +101,7 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 | `RankedBars` | próprio | Barras horizontais ranqueadas, série única, valor na ponta e detalhe no tooltip; `highlight` faz a ênfase (um em vinho, o resto em cinza) e `selectable` torna as linhas clicáveis |
 | `ColumnChart` | próprio (Unovis) | Colunas de série única com tooltip; recebe os pontos já com os textos (`ColumnDatum`) |
 | `PeriodPicker` | próprio | Mês de referência com anterior/próximo; não passa do mês atual |
+| `MeterList` | próprio | Medidores (razão contra um limite): nome, barra, número e severidade com cor, ícone e texto |
 | `PageTabs` | próprio | Abas das seções de um módulo (ex.: Painel e Agenda no Financeiro) |
 | `Select`, `ToggleGroup` | shadcn-vue | Com altura de toque no celular; o `ToggleGroup` serve para alternar a visão de um gráfico (ex.: dia/semana) |
 | `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda, que se ajusta à largura do card |
