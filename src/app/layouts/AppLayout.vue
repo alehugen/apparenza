@@ -9,6 +9,7 @@ import { OfflineBanner } from '@/shared/ui/offline-banner'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip'
 import { navItems } from '../navigation'
+import { useCanOpen } from '../useCanOpen'
 import { navigationPending } from '../router/navigationState'
 import { useSidebar } from './useSidebar'
 
@@ -17,7 +18,8 @@ const route = useRoute()
 const router = useRouter()
 const { collapsed, toggle } = useSidebar()
 
-const items = computed(() => navItems.filter((item) => auth.can(item.roles)))
+const canOpen = useCanOpen()
+const items = computed(() => navItems.filter((item) => canOpen(item.name)))
 // Um módulo fica marcado também nas páginas internas dele (ex.: /financeiro/agenda).
 function isCurrent(name: string) {
   const path = router.resolve({ name }).path

@@ -1,6 +1,8 @@
 import { mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory } from 'vue-router'
 import { demoAccounts, useAuthStore } from '@/modules/auth'
+import { createAppRouter } from '../router'
 import HomePage from './HomePage.vue'
 
 async function mountAs(index: number) {
@@ -9,7 +11,9 @@ async function mountAs(index: number) {
   setActivePinia(pinia)
   const account = demoAccounts[index]!
   await useAuthStore().login({ email: account.email, password: account.password })
-  return mount(HomePage, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
+  // Router de verdade: quem vê cada módulo vem do meta.roles das rotas.
+  const router = createAppRouter(createMemoryHistory())
+  return mount(HomePage, { global: { plugins: [pinia, router], stubs: { RouterLink: RouterLinkStub } } })
 }
 
 describe('HomePage', () => {
