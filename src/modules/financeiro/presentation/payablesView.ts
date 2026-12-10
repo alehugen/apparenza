@@ -1,7 +1,8 @@
 import { daysBetween } from '@/shared/domain/date'
 import type { CsvCell } from '@/shared/lib/csv'
-import { formatCurrency, formatDate, formatPercent, formatShortDay, plural } from '@/shared/lib/format'
+import { formatCurrency, formatDate, formatInteger, formatPercent, formatShortDay, plural } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
+import type { TableModel } from '@/shared/lib/table'
 import type { ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
 import type { ChartColor } from '@/shared/lib/chartColors'
@@ -84,6 +85,25 @@ export const supplierRows = ({ bySupplier }: PaymentSchedule): RankedBarRow[] =>
     display: formatCurrency(row.amount, { compact: true }),
     detail: `${installments(row.count)}, ${formatPercent(row.share)} do total em aberto`,
   }))
+
+export const weeklyTable = ({ weekly }: PaymentSchedule): TableModel => ({
+  head: ['Semana', 'Parcelas', 'Valor'],
+  align: ['left', 'right', 'right'],
+  body: weekly.map((week) => [
+    `${formatShortDay(week.start)} a ${formatShortDay(week.end)}`,
+    formatInteger(week.count),
+    formatCurrency(week.amount),
+  ]),
+})
+
+const shareTable = (title: string, rows: PaymentSchedule['byAccount']): TableModel => ({
+  head: [title, 'Parcelas', 'Valor', 'Fatia'],
+  align: ['left', 'right', 'right', 'right'],
+  body: rows.map((row) => [row.label, formatInteger(row.count), formatCurrency(row.amount), formatPercent(row.share)]),
+})
+
+export const accountTable = (schedule: PaymentSchedule) => shareTable('Conta', schedule.byAccount)
+export const supplierTable = (schedule: PaymentSchedule) => shareTable('Fornecedor', schedule.bySupplier)
 
 const agendaRows = (schedule: PaymentSchedule) => schedule.agenda.flatMap((day) => day.items)
 

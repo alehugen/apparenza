@@ -10,6 +10,7 @@ import {
   formatPreviousMonth,
 } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
+import type { TableModel } from '@/shared/lib/table'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
 import type { SegmentedBarPart } from '@/shared/ui/segmented-bar'
@@ -79,6 +80,35 @@ export const compositionParts = (overview: FinanceOverview): SegmentedBarPart[] 
     ...compositionLabels[part.key],
   }))
 
+export const dailyTicks = (overview: FinanceOverview) => dayTicks(overview.daily.length)
+
+export const dailyTable = (overview: FinanceOverview): TableModel => ({
+  head: ['Dia', 'Faturamento', 'Vendas'],
+  align: ['left', 'right', 'right'],
+  body: overview.daily.map((day) => [dayLabel(day.date), formatCurrency(day.revenue), formatInteger(day.sales)]),
+})
+
+export const compositionTable = (overview: FinanceOverview): TableModel => ({
+  head: ['Parte', 'Valor', 'Fatia'],
+  align: ['left', 'right', 'right'],
+  body: overview.composition.map((part) => [
+    compositionLabels[part.key].label,
+    formatCurrency(part.value),
+    formatPercent(part.share),
+  ]),
+})
+
+export const channelTable = (overview: FinanceOverview): TableModel => ({
+  head: ['Canal', 'Faturamento', 'Vendas', 'Participação'],
+  align: ['left', 'right', 'right', 'right'],
+  body: overview.channels.map((channel) => [
+    channel.channel,
+    formatCurrency(channel.revenue),
+    formatInteger(channel.sales),
+    formatPercent(channel.share, 2),
+  ]),
+})
+
 export const channelRows = (overview: FinanceOverview): RankedBarRow[] =>
   overview.channels.map((channel) => ({
     label: channel.channel,
@@ -107,7 +137,7 @@ export function financeReport(overview: FinanceOverview, { generatedAt = new Dat
         kind: 'columns',
         title: 'Faturamento por dia',
         data: dailyColumns(overview),
-        ticks: dayTicks(overview.daily.length),
+        ticks: dailyTicks(overview),
         formatAxis: formatAxisCurrency,
       },
       {
@@ -121,18 +151,7 @@ export function financeReport(overview: FinanceOverview, { generatedAt = new Dat
         title: 'Faturamento por canal',
         rows: channelRows(overview),
       },
-      {
-        kind: 'table',
-        title: 'Canais em detalhe',
-        head: ['Canal', 'Faturamento', 'Vendas', 'Participação'],
-        align: ['left', 'right', 'right', 'right'],
-        body: overview.channels.map((channel) => [
-          channel.channel,
-          formatCurrency(channel.revenue),
-          formatInteger(channel.sales),
-          formatPercent(channel.share, 2),
-        ]),
-      },
+      { kind: 'table', title: 'Canais em detalhe', ...channelTable(overview) },
     ],
   }
 }
