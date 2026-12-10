@@ -1,4 +1,5 @@
 import { daysOf, type Period } from '@/shared/domain/period'
+import { ratio } from '@/shared/domain/ratio'
 import type { SaleItem } from './saleItem'
 
 export interface FinanceSummary {
@@ -39,14 +40,8 @@ export interface CompositionPart {
   share: number
 }
 
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole)
-
 /** Markup = venda ÷ custo de matéria-prima (definido com o cliente em 2026-12-09). */
 export const markup = (revenue: number, cost: number) => ratio(revenue, cost)
-
-/** Variação relativa entre dois valores; sem base, não há variação. */
-export const change = (current: number, previous: number | null) =>
-  previous === null || previous === 0 ? null : (current - previous) / previous
 
 export function summarize(items: SaleItem[]): FinanceSummary {
   const sum = (pick: (item: SaleItem) => number) => items.reduce((total, item) => total + pick(item), 0)

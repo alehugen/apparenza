@@ -60,7 +60,7 @@ Paleta categórica, validada com o `validate_palette.js` da skill contra `--card
 
 ## Relatórios em PDF
 
-`shared/lib/pdf` desenha o relatório em vetor com jsPDF, carregado só no clique em "Exportar PDF". O PDF é sempre no tema claro, com as mesmas cores dos gráficos (`renderReport.ts` repete os hex de `themes.css`; mantenha os dois iguais). Cada módulo monta um `PdfReport` (indicadores, colunas, barras, barra segmentada e tabelas) a partir das mesmas funções que alimentam a tela. Dados simulados saem com o aviso de demonstração.
+`shared/lib/pdf` desenha o relatório em vetor com jsPDF, carregado só no clique em "Exportar PDF". O PDF é sempre no tema claro: `renderReport.ts` repete os hex dos gráficos e do texto de `themes.css` (mantenha iguais) e usa equivalentes sólidos para bordas e fundos que no tema são transparências. Cada módulo monta um `PdfReport` (indicadores, colunas, barras, barra segmentada e tabelas) a partir das mesmas funções que alimentam a tela. Dados simulados saem com o aviso de demonstração.
 
 ## Tipografia
 
@@ -86,8 +86,7 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 |---|---|---|
 | `Button` | shadcn-vue | Pílula, altura de toque no celular |
 | `Input`, `Label` | shadcn-vue | Input com 44px no celular |
-| `Card`, `Badge`, `Alert`, `Separator`, `Skeleton` | shadcn-vue | |
-| `DropdownMenu` | shadcn-vue | |
+| `Card`, `Badge`, `Alert`, `Skeleton` | shadcn-vue | |
 | `ThemeSwitcher` | próprio | Claro, escuro ou sistema (radiogroup do reka-ui) |
 | `BrandLogo` | próprio | `variant="full"` ou `"mark"`; a cor vem de `currentColor` (`text-brand`, `text-sidebar-foreground`) |
 | `PageHeader` | próprio | Título, descrição e `back` (caminho de volta para telas internas) |
@@ -105,6 +104,12 @@ Para criar um tema: registre em `themes.ts`, crie o bloco `[data-theme='<id>']` 
 | `PageTabs` | próprio | Abas das seções de um módulo (ex.: Painel e Agenda no Financeiro) |
 | `Select`, `ToggleGroup` | shadcn-vue | Com altura de toque no celular; o `ToggleGroup` serve para alternar a visão de um gráfico (ex.: dia/semana) |
 | `SegmentedBar` | próprio | Barra segmentada alta (parte do todo, até 6 partes) com legenda, que se ajusta à largura do card |
+| `FilterBar` | próprio | Linha de filtros que gruda no topo ao rolar (no celular, abaixo do cabeçalho, com rolagem lateral) |
+| `FilterSelect` | próprio | Select de filtro com a opção "todos" (`null`) |
+| `ExportButton` | próprio | Exportar PDF ou CSV com estado de geração e de falha ("Tentar de novo") |
+| `StatSummary` | próprio | Bloco de resumo: o primeiro indicador em destaque e os demais ao lado |
+| `DataTable` | próprio | Tabela de um `TableModel` (`shared/lib/table.ts`), o mesmo modelo das tabelas do PDF |
+| `LoadError`, `DemoBadge`, `DashboardSkeleton` | próprios | Falha com "Tentar de novo", selo de dados de demonstração e esqueleto da primeira carga de um painel |
 
 Para adicionar um componente do shadcn-vue: `npx shadcn-vue@latest add <nome>`. Ele vai para `src/shared/ui` e já usa Phosphor.
 

@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { demoAccounts } from '../..'
 import LoginPage from './LoginPage.vue'
-import { mountPage } from './testing'
+import { mountPage } from '@/shared/testing/mountPage'
 
 const admin = demoAccounts[0]!
 
@@ -9,7 +9,7 @@ describe('LoginPage', () => {
   beforeEach(() => localStorage.clear())
 
   it('em modo demonstração preenche o formulário com a conta escolhida', async () => {
-    const { wrapper } = await mountPage(LoginPage, '/login')
+    const { wrapper } = await mountPage(LoginPage, { path: '/login' })
 
     await wrapper.get('[data-test="demo-admin"]').trigger('click')
 
@@ -18,7 +18,7 @@ describe('LoginPage', () => {
   })
 
   it('entra e vai para o destino pedido', async () => {
-    const { wrapper, router } = await mountPage(LoginPage, '/login?redirect=/financeiro')
+    const { wrapper, router } = await mountPage(LoginPage, { path: '/login?redirect=/financeiro' })
 
     await wrapper.get('#email').setValue(admin.email)
     await wrapper.get('#password').setValue(admin.password)
@@ -29,7 +29,7 @@ describe('LoginPage', () => {
   })
 
   it('ignora destino externo e vai para o início', async () => {
-    const { wrapper, router } = await mountPage(LoginPage, '/login?redirect=//evil.com')
+    const { wrapper, router } = await mountPage(LoginPage, { path: '/login?redirect=//evil.com' })
 
     await wrapper.get('#email').setValue(admin.email)
     await wrapper.get('#password').setValue(admin.password)
@@ -40,7 +40,7 @@ describe('LoginPage', () => {
   })
 
   it('mostra o erro quando a senha está errada', async () => {
-    const { wrapper, router } = await mountPage(LoginPage, '/login')
+    const { wrapper, router } = await mountPage(LoginPage, { path: '/login' })
 
     await wrapper.get('#email').setValue(admin.email)
     await wrapper.get('#password').setValue('errada')
@@ -52,7 +52,7 @@ describe('LoginPage', () => {
   })
 
   it('permite ver a senha digitada', async () => {
-    const { wrapper } = await mountPage(LoginPage, '/login')
+    const { wrapper } = await mountPage(LoginPage, { path: '/login' })
 
     await wrapper.get('[aria-label="Mostrar senha"]').trigger('click')
 

@@ -1,1 +1,1 @@
-export { default as SegmentedBar, type ChartColor, type SegmentedBarPart } from './SegmentedBar.vue'
+export { default as SegmentedBar, type SegmentedBarPart } from './SegmentedBar.vue'

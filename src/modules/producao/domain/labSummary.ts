@@ -1,4 +1,5 @@
 import { daysOf, type Period } from '@/shared/domain/period'
+import { ratio } from '@/shared/domain/ratio'
 import type { ProductionRecord, Sector } from './production'
 
 export interface LabSummary {
@@ -19,8 +20,6 @@ export interface SectorLoad {
   averagePerDay: number | null
   utilization: number | null
 }
-
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole)
 
 function totalsByDate(records: ProductionRecord[]) {
   const totals = new Map<string, number>()

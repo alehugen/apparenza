@@ -1,4 +1,5 @@
 import { daysOf, type Period } from '@/shared/domain/period'
+import { ratio } from '@/shared/domain/ratio'
 import type { PaymentStatus, Sale } from './sale'
 
 export interface SalesTotal {
@@ -37,8 +38,6 @@ export interface SalesBucket extends SalesTotal {
   start: string
   end: string
 }
-
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole)
 
 function total(sales: Sale[]): SalesTotal {
   return { sales: sales.length, revenue: sales.reduce((sum, sale) => sum + sale.value, 0) }

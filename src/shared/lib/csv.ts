@@ -18,5 +18,6 @@ export function downloadCsv(filename: string, csv: string) {
   link.href = url
   link.download = filename
   link.click()
-  URL.revokeObjectURL(url)
+  // O Safari pode cancelar o download se o endereço for revogado logo após o clique.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

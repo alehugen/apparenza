@@ -1,6 +1,5 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { flushPromises } from '@vue/test-utils'
+import { mountPage } from '@/shared/testing/mountPage'
 import FinancePayablesPage from './FinancePayablesPage.vue'
 
 const exportReportPdf = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {})
@@ -11,31 +10,12 @@ vi.mock('@/shared/lib/csv', async (importOriginal) => ({
   downloadCsv: (...args: unknown[]) => downloadCsv(...args),
 }))
 
-const Blank = { render: () => null }
-
 async function setup() {
-  const pinia = createPinia()
-  setActivePinia(pinia)
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/financeiro', name: 'finance', component: Blank },
-      { path: '/financeiro/agenda', name: 'finance-payables', component: FinancePayablesPage },
-    ],
-  })
-  await router.push('/financeiro/agenda')
-  const wrapper = mount(FinancePayablesPage, {
-    attachTo: document.body,
-    global: { plugins: [pinia, router], stubs: { ColumnChart: true } },
-  })
-  await vi.waitFor(() => expect(wrapper.find('[data-test="hero"]').exists()).toBe(true), { timeout: 4000 })
-  await flushPromises()
+  const { wrapper } = await mountPage(FinancePayablesPage, { path: '/financeiro/agenda', waitFor: '[data-test="hero"]' })
   return wrapper
 }
 
 describe('FinancePayablesPage', () => {
-  afterEach(() => document.body.replaceChildren())
-
   it('mostra o total em aberto, as abas do módulo e o aviso de dados de demonstração', async () => {
     const wrapper = await setup()
 

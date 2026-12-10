@@ -54,4 +54,14 @@ describe('usePwaInstall', () => {
 
     expect(pwa.isIos.value).toBe(true)
   })
+
+  it('um segundo toque enquanto o convite está aberto não chama o navegador de novo', async () => {
+    const pwa = await load()
+    const event = installPromptEvent('dismissed')
+    window.dispatchEvent(event)
+
+    await Promise.all([pwa.install(), pwa.install()])
+
+    expect(event.prompt).toHaveBeenCalledTimes(1)
+  })
 })

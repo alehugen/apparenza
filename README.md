@@ -56,7 +56,7 @@ docs/design-system.md
 supabase/migrations/
 ```
 
-- Toda rota exige login, exceto as com `meta.public`. `meta.roles` restringe por papel (admin acessa tudo).
+- Toda rota exige login, exceto as com `meta.public`. `meta.roles` restringe por papel (admin acessa tudo) e decide também o que aparece no menu e na Home.
 - O design system está em [docs/design-system.md](docs/design-system.md).
 
 ## PWA

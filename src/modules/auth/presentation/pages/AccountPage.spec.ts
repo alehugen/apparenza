@@ -1,13 +1,13 @@
 import { flushPromises } from '@vue/test-utils'
 import { demoAccounts, useAuthStore } from '../..'
 import AccountPage from './AccountPage.vue'
-import { mountPage } from './testing'
+import { mountPage } from '@/shared/testing/mountPage'
 
 const admin = demoAccounts[0]!
 
 async function mountLoggedIn() {
   localStorage.clear()
-  const result = await mountPage(AccountPage, '/conta')
+  const result = await mountPage(AccountPage, { path: '/conta' })
   await useAuthStore().login({ email: admin.email, password: admin.password })
   await flushPromises()
   return result

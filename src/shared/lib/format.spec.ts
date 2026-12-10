@@ -1,8 +1,13 @@
 import {
+  capitalize,
   formatCurrency,
+  formatDate,
   formatInteger,
   formatLongDate,
   formatMonth,
+  formatPreviousMonth,
+  formatShortDay,
+  plural,
   formatMultiplier,
   formatPercent,
   formatSignedPercent,
@@ -49,5 +54,21 @@ describe('format', () => {
 
   it('formata markup como multiplicador', () => {
     expect(formatMultiplier(4.1006)).toBe('4,10×')
+  })
+
+  it('formata data curta, por dia e mês, e o mês anterior', () => {
+    expect(formatDate('2026-12-09')).toBe('09/12/2026')
+    expect(formatShortDay('2026-11-09')).toBe('9 de nov.')
+    expect(formatPreviousMonth({ year: 2026, month: 1 })).toBe('dezembro')
+  })
+
+  it('concorda o plural com a quantidade', () => {
+    expect(plural(1, 'parcela', 'parcelas')).toBe('1 parcela')
+    expect(plural(1200, 'parcela', 'parcelas')).toBe('1.200 parcelas')
+    expect(plural(0, 'parcela', 'parcelas')).toBe('0 parcelas')
+  })
+
+  it('põe a primeira letra em maiúscula', () => {
+    expect(capitalize('terça-feira, 3 de novembro')).toBe('Terça-feira, 3 de novembro')
   })
 })

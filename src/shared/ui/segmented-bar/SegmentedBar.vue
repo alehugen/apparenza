@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { ChartColor } from '@/shared/lib/chartColors'
 import { formatPercent } from '@/shared/lib/format'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip'
-
-export type ChartColor = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5'
 
 export interface SegmentedBarPart {
   key: string

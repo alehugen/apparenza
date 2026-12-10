@@ -19,11 +19,11 @@ Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, sha
 - `domain` e `application` são TypeScript puro: sem `vue`, `pinia` ou `@supabase/*`.
 - Supabase só em `infrastructure`. Stores Pinia chamam casos de uso, nunca o Supabase direto.
 - Um módulo só importa outro pelo `index.ts` dele.
-- Rotas: toda rota exige login, salvo `meta.public`; `meta.roles` restringe por papel (admin acessa tudo); `meta.layout: 'blank'` tira a navegação. Itens de menu em `src/app/navigation.ts`.
+- Rotas: toda rota exige login, salvo `meta.public`; `meta.guestOnly` é só para quem não está logado (login); `meta.roles` restringe por papel (admin acessa tudo) e é a única fonte de acesso: menu (`src/app/navigation.ts`) e Home leem dela.
 
 ## Dados
 
-- O Supabase guarda usuários, papéis (`user_roles`, claim `user_role` no JWT) e relatórios salvos.
+- O Supabase guarda usuários e papéis (`user_roles`, claim `user_role` no JWT); relatórios salvos virão depois.
 - O grosso dos dados virá de uma integração com o sistema da farmácia, ainda sem documentação. Por isso, modele cada módulo atrás de uma interface de repositório no `domain`.
 - Dados reais (planilhas, notas fiscais, nomes de clientes) nunca entram no repositório, nem como fixture de teste.
 
@@ -40,6 +40,9 @@ Vue 3 (`<script setup lang="ts">`), TypeScript strict, Vite, Tailwind CSS 4, sha
 - Design system: UI só com tokens de `src/app/styles/` e componentes de `src/shared/ui`. Nada de cor, fonte ou espaçamento fixo. Detalhes em `docs/design-system.md`.
 - Tema: só via `useTheme`; toda tela funciona no claro e no escuro.
 - Ícones: só Phosphor.
+- Stores: dados carregados com `useResource`/`usePeriodResource` (`shared/composables`), que descartam respostas atrasadas. As stores de dados são descartadas quando o usuário muda (`src/app/pinia.ts`).
+- Vazamentos: timer, listener ou observer criado fora do ciclo de vida de um componente precisa de limpeza (`onScopeDispose`, `watchEffect` com `onCleanup`, `import.meta.hot.dispose` nos singletons).
+- Telas: filtros em `FilterBar`, exportação em `ExportButton`, resumo em `StatSummary` e tabelas com `TableModel` + `DataTable`. Testes de página usam `src/shared/testing/mountPage.ts`.
 - Exportação: todo painel exporta PDF (`exportReportPdf` com um `PdfReport` montado no `*View.ts` do módulo, o mesmo que alimenta a tela) e, quando houver lista, CSV (`toCsv`/`downloadCsv`).
 - Gráficos: siga a skill `dataviz` (forma, paleta validada `--chart-*`, tabela como alternativa, nada de eixo duplo). Unovis com imports diretos (`@unovis/vue/components/...`). Dados simulados sempre avisados na tela.
 - Banco: toda mudança é uma migration em `supabase/migrations` com RLS e policies, seguida de `database.types.ts` regenerado.
@@ -53,7 +56,7 @@ Conventional Commits: `<tipo>(<escopo>): <descrição>`, em inglês, no imperati
 
 ## PWA
 
-A aplicação é uma PWA: telas a partir de 360px, caminho de volta visível em toda tela interna (`PageHeader` com `back`), estado offline tratado com `useOnline`, e nada de cache para requisições do Supabase. Push está planejado para depois.
+A aplicação é uma PWA: telas a partir de 360px, caminho de volta visível em toda tela interna (abas da seção, menu ou `PageHeader` com `back`), estado offline tratado com `useOnline`, e nada de cache para requisições do Supabase. Push está planejado para depois.
 
 ## Skills
 

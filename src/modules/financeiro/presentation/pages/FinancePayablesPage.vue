@@ -1,35 +1,33 @@
 <script setup lang="ts">
-import {
-  PhArrowClockwise,
-  PhClock,
-  PhDownloadSimple,
-  PhFilePdf,
-  PhFlask,
-  PhSpinnerGap,
-  PhWarningCircle,
-} from '@phosphor-icons/vue'
+import { PhClock, PhWarningCircle } from '@phosphor-icons/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { downloadCsv, toCsv } from '@/shared/lib/csv'
-import { formatCurrency, formatInteger, formatLongDate, formatPercent } from '@/shared/lib/format'
+import { capitalize, formatCurrency, formatInteger, formatLongDate } from '@/shared/lib/format'
 import { exportReportPdf } from '@/shared/lib/pdf'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
 import { ColumnChart } from '@/shared/ui/column-chart'
+import { DashboardSkeleton } from '@/shared/ui/dashboard-skeleton'
+import { DataTable } from '@/shared/ui/data-table'
+import { DemoBadge } from '@/shared/ui/demo-badge'
+import { ExportButton } from '@/shared/ui/export-button'
+import { FilterBar } from '@/shared/ui/filter-bar'
+import { FilterSelect } from '@/shared/ui/filter-select'
+import { LoadError } from '@/shared/ui/load-error'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageTabs } from '@/shared/ui/page-tabs'
 import { RankedBars } from '@/shared/ui/ranked-bars'
 import { SegmentedBar } from '@/shared/ui/segmented-bar'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { StatTile } from '@/shared/ui/stat-tile'
+import { StatSummary } from '@/shared/ui/stat-summary'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { isFinanceDemo, usePayablesStore } from '../..'
 import type { DueWindow } from '../../domain/paymentSchedule'
 import { financeTabs } from '../financeTabs'
 import {
   accountParts,
+  accountTable,
   dueLabel,
   installmentLabel,
   payablesCsv,
@@ -38,11 +36,12 @@ import {
   payablesReport,
   payablesReportFilename,
   supplierRows,
+  supplierTable,
   weeklyColumns,
+  weeklyTable,
   windowLabels,
 } from '../payablesView'
 
-const ALL = 'todas'
 const WINDOWS: { value: DueWindow; label: string }[] = [
   { value: 'overdue', label: 'Vencidas' },
   { value: 'next7', label: '7 dias' },
@@ -58,16 +57,7 @@ onMounted(() => {
 
 const schedule = computed(() => store.schedule)
 const summary = computed(() => schedule.value?.summary)
-const indicators = computed(() => (schedule.value ? payablesIndicators(schedule.value) : []))
 
-const branchFilter = computed({
-  get: () => store.branch ?? ALL,
-  set: (value: string) => (store.branch = value === ALL ? null : value),
-})
-const accountFilter = computed({
-  get: () => store.account ?? ALL,
-  set: (value: string) => (store.account = value === ALL ? null : value),
-})
 const dueWindow = computed({
   get: () => store.window,
   // O grupo de botões permite desmarcar; sem valor, mantém o atual.
@@ -83,22 +73,16 @@ async function showOverdue() {
   agendaSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const formatAxisCurrency = (value: number) => formatCurrency(value, { compact: true })
 
 function exportCsv() {
   if (!schedule.value) return
   downloadCsv(payablesCsvFilename(schedule.value.today), toCsv(payablesCsv(schedule.value)))
 }
 
-const exporting = ref(false)
-async function exportPdf() {
+function exportPdf() {
   if (!schedule.value) return
-  exporting.value = true
-  try {
-    await exportReportPdf(payablesReport(schedule.value, { demo: isFinanceDemo }), payablesReportFilename(schedule.value.today))
-  } finally {
-    exporting.value = false
-  }
+  return exportReportPdf(payablesReport(schedule.value, { demo: isFinanceDemo }), payablesReportFilename(schedule.value.today))
 }
 </script>
 
@@ -113,114 +97,47 @@ async function exportPdf() {
       label="Seções do Financeiro"
     />
 
-    <!-- Filtros numa linha só: valem para tudo abaixo. -->
-    <div class="mb-6 flex flex-wrap items-center gap-3">
-      <Select v-model="branchFilter">
-        <SelectTrigger
-          aria-label="Filial"
-          class="w-52 rounded-full bg-card"
-        >
-          <SelectValue placeholder="Todas as filiais" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem :value="ALL">
-            Todas as filiais
-          </SelectItem>
-          <SelectItem
-            v-for="branch in schedule?.branches ?? []"
-            :key="branch"
-            :value="branch"
-          >
-            {{ branch }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="accountFilter">
-        <SelectTrigger
-          aria-label="Conta"
-          class="w-60 rounded-full bg-card"
-        >
-          <SelectValue placeholder="Todas as contas" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem :value="ALL">
-            Todas as contas
-          </SelectItem>
-          <SelectItem
-            v-for="account in schedule?.accounts ?? []"
-            :key="account"
-            :value="account"
-          >
-            {{ account }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Badge
-        v-if="isFinanceDemo"
-        variant="secondary"
-        class="h-8 gap-1.5 rounded-full px-3"
-      >
-        <PhFlask aria-hidden="true" />
-        Dados de demonstração
-      </Badge>
+    <FilterBar>
+      <FilterSelect
+        v-model="store.branch"
+        :options="schedule?.branches ?? []"
+        all-label="Todas as filiais"
+        label="Filial"
+      />
+      <FilterSelect
+        v-model="store.account"
+        :options="schedule?.accounts ?? []"
+        all-label="Todas as contas"
+        label="Conta"
+      />
+      <DemoBadge v-if="isFinanceDemo" />
       <div class="ml-auto flex gap-2">
-        <Button
+        <ExportButton
           data-test="export"
-          variant="outline"
+          format="csv"
           :disabled="!schedule"
           :title="`Baixa a agenda da janela escolhida (${windowLabels[store.window].toLowerCase()})`"
-          @click="exportCsv"
-        >
-          <PhDownloadSimple aria-hidden="true" />
-          Exportar CSV
-        </Button>
-        <Button
+          :action="exportCsv"
+        />
+        <ExportButton
           data-test="export-pdf"
-          variant="outline"
-          :disabled="!schedule || exporting"
-          @click="exportPdf"
-        >
-          <component
-            :is="exporting ? PhSpinnerGap : PhFilePdf"
-            :class="exporting && 'animate-spin'"
-            aria-hidden="true"
-          />
-          {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
-        </Button>
+          format="pdf"
+          :disabled="!schedule"
+          :action="exportPdf"
+        />
       </div>
-    </div>
+    </FilterBar>
 
-    <Alert
-      v-if="store.status === 'error'"
-      variant="destructive"
-      class="mb-6"
-    >
-      <PhWarningCircle aria-hidden="true" />
-      <AlertTitle>{{ store.error }}</AlertTitle>
-      <AlertDescription>
-        <Button
-          variant="outline"
-          class="mt-2"
-          @click="store.load()"
-        >
-          <PhArrowClockwise aria-hidden="true" />
-          Tentar de novo
-        </Button>
-      </AlertDescription>
-    </Alert>
+    <LoadError
+      v-if="store.status === 'error' && store.error"
+      :message="store.error"
+      @retry="store.load()"
+    />
 
-    <div
+    <DashboardSkeleton
       v-if="!schedule && store.status === 'loading'"
-      role="status"
-      class="space-y-6"
-    >
-      <span class="sr-only">Carregando a agenda de pagamentos…</span>
-      <Skeleton class="h-40 rounded-2xl" />
-      <div class="grid gap-6 lg:grid-cols-3">
-        <Skeleton class="h-80 rounded-2xl lg:col-span-2" />
-        <Skeleton class="h-80 rounded-2xl" />
-      </div>
-    </div>
+      label="Carregando a agenda de pagamentos…"
+    />
 
     <template v-else-if="schedule && summary">
       <!-- Status crítico: ícone + texto, nunca só cor. -->
@@ -246,28 +163,10 @@ async function exportPdf() {
         </AlertDescription>
       </Alert>
 
-      <section
-        aria-label="Resumo da agenda"
-        class="grid gap-x-10 gap-y-8 rounded-2xl border bg-card p-6 md:p-8 lg:grid-cols-[1.15fr_2fr]"
-      >
-        <div
-          data-test="hero"
-          class="lg:border-r lg:pr-10"
-        >
-          <StatTile
-            v-if="indicators[0]"
-            hero
-            v-bind="indicators[0]"
-          />
-        </div>
-        <div class="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
-          <StatTile
-            v-for="indicator in indicators.slice(1)"
-            :key="indicator.label"
-            v-bind="indicator"
-          />
-        </div>
-      </section>
+      <StatSummary
+        label="Resumo da agenda"
+        :indicators="payablesIndicators(schedule)"
+      />
 
       <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <ChartCard
@@ -277,42 +176,11 @@ async function exportPdf() {
         >
           <ColumnChart
             :data="weeklyColumns(schedule)"
-            :format-axis="(value: number) => formatCurrency(value, { compact: true })"
+            :format-axis="formatAxisCurrency"
             label="Gráfico de colunas do valor a pagar por semana. Os valores estão em Ver como tabela."
           />
           <template #table>
-            <table class="w-full text-sm">
-              <thead class="text-left text-muted-foreground">
-                <tr class="border-b">
-                  <th class="py-2 font-medium">
-                    Semana
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Parcelas
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Valor
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="tabular-nums">
-                <tr
-                  v-for="column in weeklyColumns(schedule)"
-                  :key="column.subtitle"
-                  class="border-b last:border-0"
-                >
-                  <td class="py-1.5">
-                    {{ column.subtitle }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ column.detail ?? '—' }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ formatCurrency(column.value) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <DataTable v-bind="weeklyTable(schedule)" />
           </template>
         </ChartCard>
 
@@ -325,38 +193,7 @@ async function exportPdf() {
             label="Total em aberto por conta"
           />
           <template #table>
-            <table class="w-full text-sm">
-              <thead class="text-left text-muted-foreground">
-                <tr class="border-b">
-                  <th class="py-2 font-medium">
-                    Conta
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Valor
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Fatia
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="tabular-nums">
-                <tr
-                  v-for="row in schedule.byAccount"
-                  :key="row.label"
-                  class="border-b last:border-0"
-                >
-                  <td class="py-1.5">
-                    {{ row.label }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ formatCurrency(row.amount) }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ formatPercent(row.share) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <DataTable v-bind="accountTable(schedule)" />
           </template>
         </ChartCard>
       </div>
@@ -371,38 +208,7 @@ async function exportPdf() {
           label="Total em aberto por fornecedor"
         />
         <template #table>
-          <table class="w-full text-sm">
-            <thead class="text-left text-muted-foreground">
-              <tr class="border-b">
-                <th class="py-2 font-medium">
-                  Fornecedor
-                </th>
-                <th class="py-2 text-right font-medium">
-                  Parcelas
-                </th>
-                <th class="py-2 text-right font-medium">
-                  Valor
-                </th>
-              </tr>
-            </thead>
-            <tbody class="tabular-nums">
-              <tr
-                v-for="row in schedule.bySupplier"
-                :key="row.label"
-                class="border-b last:border-0"
-              >
-                <td class="py-1.5">
-                  {{ row.label }}
-                </td>
-                <td class="py-1.5 text-right">
-                  {{ formatInteger(row.count) }}
-                </td>
-                <td class="py-1.5 text-right">
-                  {{ formatCurrency(row.amount) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <DataTable v-bind="supplierTable(schedule)" />
         </template>
       </ChartCard>
 
@@ -410,7 +216,7 @@ async function exportPdf() {
         ref="agendaSection"
         data-test="agenda"
         aria-labelledby="agenda-title"
-        class="mt-6 scroll-mt-20 rounded-2xl border bg-card p-5 md:p-6"
+        class="mt-6 scroll-mt-36 md:scroll-mt-24 rounded-2xl border bg-card p-5 md:p-6"
       >
         <header class="flex flex-wrap items-center justify-between gap-3">
           <div>

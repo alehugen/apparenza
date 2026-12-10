@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  PhArrowClockwise,
-  PhCheckCircle,
-  PhDownloadSimple,
-  PhFilePdf,
-  PhFlask,
-  PhMagnifyingGlass,
-  PhSpinnerGap,
-  PhWarning,
-  PhWarningCircle,
-} from '@phosphor-icons/vue'
+import { PhCheckCircle, PhMagnifyingGlass, PhWarning, PhWarningCircle } from '@phosphor-icons/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { downloadCsv, toCsv } from '@/shared/lib/csv'
 import { formatInteger } from '@/shared/lib/format'
@@ -18,18 +8,24 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { ChartCard } from '@/shared/ui/chart-card'
+import { DashboardSkeleton } from '@/shared/ui/dashboard-skeleton'
+import { DataTable } from '@/shared/ui/data-table'
+import { DemoBadge } from '@/shared/ui/demo-badge'
+import { ExportButton } from '@/shared/ui/export-button'
+import { FilterBar } from '@/shared/ui/filter-bar'
+import { FilterSelect } from '@/shared/ui/filter-select'
 import { Input } from '@/shared/ui/input'
+import { LoadError } from '@/shared/ui/load-error'
 import { MeterList } from '@/shared/ui/meter-list'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageTabs } from '@/shared/ui/page-tabs'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { StatTile } from '@/shared/ui/stat-tile'
+import { StatSummary } from '@/shared/ui/stat-summary'
 import { isProductionDemo, useStockStore } from '../..'
 import type { StockSeverity } from '../../domain/stockAnalysis'
 import { productionTabs } from '../productionTabs'
 import {
   capacityMeters,
+  capacityTable,
   consumptionLabel,
   coverageLabel,
   expiryLabel,
@@ -42,8 +38,6 @@ import {
   stockReportFilename,
 } from '../stockView'
 
-const ALL = 'todas'
-
 const store = useStockStore()
 
 onMounted(() => {
@@ -51,17 +45,12 @@ onMounted(() => {
 })
 
 const position = computed(() => store.position)
-const indicators = computed(() => (position.value ? stockIndicators(position.value) : []))
 const meters = computed(() => (position.value ? capacityMeters(position.value) : []))
 const urgent = computed(() => (position.value ? position.value.counts.rupture + position.value.counts.critical : 0))
 const stoppedSectors = computed(() =>
   (position.value?.capacity ?? []).filter((row) => row.formulas === 0).map((row) => row.sector.name),
 )
 
-const categoryFilter = computed({
-  get: () => store.category ?? ALL,
-  set: (value: string) => (store.category = value === ALL ? null : value),
-})
 const filtersLabel = computed(() =>
   [store.category ?? 'todas as categorias', store.onlyAttention ? 'só itens que pedem atenção' : null, store.search.trim() ? `busca "${store.search.trim()}"` : null]
     .filter(Boolean)
@@ -88,16 +77,10 @@ function exportCsv() {
   downloadCsv(stockCsvFilename(position.value.today), toCsv(stockCsv(store.visibleItems)))
 }
 
-const exporting = ref(false)
-async function exportPdf() {
+function exportPdf() {
   if (!position.value) return
-  exporting.value = true
-  try {
-    const report = stockReport(position.value, store.visibleItems, { demo: isProductionDemo, filters: filtersLabel.value })
-    await exportReportPdf(report, stockReportFilename(position.value.today))
-  } finally {
-    exporting.value = false
-  }
+  const report = stockReport(position.value, store.visibleItems, { demo: isProductionDemo, filters: filtersLabel.value })
+  return exportReportPdf(report, stockReportFilename(position.value.today))
 }
 </script>
 
@@ -113,27 +96,13 @@ async function exportPdf() {
     />
 
     <!-- Filtros numa linha só: valem para a lista e as exportações. -->
-    <div class="mb-6 flex flex-wrap items-center gap-3">
-      <Select v-model="categoryFilter">
-        <SelectTrigger
-          aria-label="Categoria"
-          class="w-52 rounded-full bg-card"
-        >
-          <SelectValue placeholder="Todas as categorias" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem :value="ALL">
-            Todas as categorias
-          </SelectItem>
-          <SelectItem
-            v-for="category in position?.categories ?? []"
-            :key="category"
-            :value="category"
-          >
-            {{ category }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+    <FilterBar>
+      <FilterSelect
+        v-model="store.category"
+        :options="position?.categories ?? []"
+        all-label="Todas as categorias"
+        label="Categoria"
+      />
       <Button
         variant="outline"
         :aria-pressed="store.onlyAttention"
@@ -143,7 +112,7 @@ async function exportPdf() {
         <PhWarning aria-hidden="true" />
         Só o que pede atenção
       </Button>
-      <div class="relative w-full sm:w-64">
+      <div class="relative w-64">
         <PhMagnifyingGlass
           class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -156,71 +125,33 @@ async function exportPdf() {
           class="rounded-full pl-10"
         />
       </div>
-      <Badge
-        v-if="isProductionDemo"
-        variant="secondary"
-        class="h-8 gap-1.5 rounded-full px-3"
-      >
-        <PhFlask aria-hidden="true" />
-        Dados de demonstração
-      </Badge>
+      <DemoBadge v-if="isProductionDemo" />
       <div class="ml-auto flex gap-2">
-        <Button
+        <ExportButton
           data-test="export"
-          variant="outline"
+          format="csv"
           :disabled="!position"
-          @click="exportCsv"
-        >
-          <PhDownloadSimple aria-hidden="true" />
-          Exportar CSV
-        </Button>
-        <Button
+          :action="exportCsv"
+        />
+        <ExportButton
           data-test="export-pdf"
-          variant="outline"
-          :disabled="!position || exporting"
-          @click="exportPdf"
-        >
-          <component
-            :is="exporting ? PhSpinnerGap : PhFilePdf"
-            :class="exporting && 'animate-spin'"
-            aria-hidden="true"
-          />
-          {{ exporting ? 'Gerando PDF…' : 'Exportar PDF' }}
-        </Button>
+          format="pdf"
+          :disabled="!position"
+          :action="exportPdf"
+        />
       </div>
-    </div>
+    </FilterBar>
 
-    <Alert
-      v-if="store.status === 'error'"
-      variant="destructive"
-      class="mb-6"
-    >
-      <PhWarningCircle aria-hidden="true" />
-      <AlertTitle>{{ store.error }}</AlertTitle>
-      <AlertDescription>
-        <Button
-          variant="outline"
-          class="mt-2"
-          @click="store.load()"
-        >
-          <PhArrowClockwise aria-hidden="true" />
-          Tentar de novo
-        </Button>
-      </AlertDescription>
-    </Alert>
+    <LoadError
+      v-if="store.status === 'error' && store.error"
+      :message="store.error"
+      @retry="store.load()"
+    />
 
-    <div
+    <DashboardSkeleton
       v-if="!position && store.status === 'loading'"
-      role="status"
-      class="space-y-6"
-    >
-      <span class="sr-only">Carregando o estoque…</span>
-      <Skeleton class="h-40 rounded-2xl" />
-      <div class="grid gap-6 lg:grid-cols-3">
-        <Skeleton class="h-72 rounded-2xl lg:col-span-2" />
-        <Skeleton class="h-72 rounded-2xl" />
-      </div>
-    </div>
+      label="Carregando o estoque…"
+    />
 
     <template v-else-if="position">
       <!-- Status crítico: ícone + texto, nunca só cor. -->
@@ -249,28 +180,10 @@ async function exportPdf() {
         </AlertDescription>
       </Alert>
 
-      <section
-        aria-label="Resumo do estoque"
-        class="grid gap-x-10 gap-y-8 rounded-2xl border bg-card p-6 md:p-8 lg:grid-cols-[1.15fr_2fr]"
-      >
-        <div
-          data-test="hero"
-          class="lg:border-r lg:pr-10"
-        >
-          <StatTile
-            v-if="indicators[0]"
-            hero
-            v-bind="indicators[0]"
-          />
-        </div>
-        <div class="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
-          <StatTile
-            v-for="indicator in indicators.slice(1)"
-            :key="indicator.label"
-            v-bind="indicator"
-          />
-        </div>
-      </section>
+      <StatSummary
+        label="Resumo do estoque"
+        :indicators="stockIndicators(position)"
+      />
 
       <div class="mt-6 grid gap-6 lg:grid-cols-5">
         <ChartCard
@@ -283,44 +196,7 @@ async function exportPdf() {
             label="Capacidade de cada setor com o estoque atual"
           />
           <template #table>
-            <table class="w-full text-sm">
-              <thead class="text-left text-muted-foreground">
-                <tr class="border-b">
-                  <th class="py-2 font-medium">
-                    Setor
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Fórmulas por dia
-                  </th>
-                  <th class="py-2 text-right font-medium">
-                    Fórmulas possíveis
-                  </th>
-                  <th class="py-2 font-medium">
-                    Limitado por
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="tabular-nums">
-                <tr
-                  v-for="row in position.capacity"
-                  :key="row.sector.id"
-                  class="border-b last:border-0"
-                >
-                  <td class="py-1.5">
-                    {{ row.sector.name }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ formatInteger(Math.round(row.averagePerDay)) }}
-                  </td>
-                  <td class="py-1.5 text-right">
-                    {{ row.formulas === null ? '—' : formatInteger(row.formulas) }}
-                  </td>
-                  <td class="py-1.5">
-                    {{ row.bottleneck?.name ?? '—' }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <DataTable v-bind="capacityTable(position)" />
           </template>
         </ChartCard>
 
@@ -379,7 +255,7 @@ async function exportPdf() {
       <section
         ref="itemsSection"
         aria-labelledby="itens-titulo"
-        class="mt-6 scroll-mt-20 rounded-2xl border bg-card p-5 md:p-6"
+        class="mt-6 scroll-mt-36 md:scroll-mt-24 rounded-2xl border bg-card p-5 md:p-6"
       >
         <header class="flex flex-wrap items-baseline justify-between gap-2">
           <h2

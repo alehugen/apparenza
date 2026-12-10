@@ -4,7 +4,6 @@ import {
   amountByAccount,
   amountBySupplier,
   amountByWeek,
-  dueStatus,
   filterPayables,
   inWindow,
   summarizePayables,
@@ -29,14 +28,6 @@ const payables: Payable[] = [
   payable({ id: 'c', dueDate: '2026-12-15', amount: 200, supplier: 'Beta' }),
   payable({ id: 'd', dueDate: '2027-01-05', amount: 400, account: 'Impostos', branch: 'Batel' }),
 ]
-
-describe('dueStatus', () => {
-  it('classifica a parcela pela data de hoje', () => {
-    expect(dueStatus(payables[0]!, today)).toBe('overdue')
-    expect(dueStatus(payables[1]!, today)).toBe('today')
-    expect(dueStatus(payables[2]!, today)).toBe('upcoming')
-  })
-})
 
 describe('inWindow', () => {
   it('separa vencidas, próximos 7 e 30 dias e tudo em aberto', () => {

@@ -1,4 +1,4 @@
-import type { Period } from '@/shared/domain/period'
+import { previousPeriod, type Period } from '@/shared/domain/period'
 
 const LOCALE = 'pt-BR'
 
@@ -48,6 +48,21 @@ export const formatLongDate = (date: string) => longDate.format(new Date(`${date
 export function formatMonth(period: Period, { withYear = false } = {}) {
   const date = new Date(period.year, period.month - 1, 1)
   if (!withYear) return new Intl.DateTimeFormat(LOCALE, { month: 'long' }).format(date)
-  const text = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(date)
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return capitalize(new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(date))
 }
+
+/** Mês anterior por extenso ("outubro"), para "vs outubro". */
+export const formatPreviousMonth = (period: Period) => formatMonth(previousPeriod(period))
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** AAAA-MM-DD em DD/MM/AAAA. */
+export const formatDate = (key: string) => key.split('-').reverse().join('/')
+
+const shortDay = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' })
+
+/** Dia e mês curtos ("9 de nov."). */
+export const formatShortDay = (key: string) => shortDay.format(new Date(`${key}T12:00`))
+
+/** Quantidade com a palavra no singular ou plural ("1 parcela", "3 parcelas"). */
+export const plural = (count: number, one: string, many: string) => `${formatInteger(count)} ${count === 1 ? one : many}`
