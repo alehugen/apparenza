@@ -1,5 +1,14 @@
-import { periodKey, previousPeriod, type Period } from '@/shared/domain/period'
-import { formatCurrency, formatInteger, formatLongDate, formatMonth, formatPercent } from '@/shared/lib/format'
+import { periodKey, type Period } from '@/shared/domain/period'
+import { change } from '@/shared/domain/ratio'
+import {
+  formatCurrency,
+  formatInteger,
+  formatLongDate,
+  formatMonth,
+  formatPercent,
+  formatPreviousMonth,
+  formatShortDay,
+} from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
@@ -8,13 +17,10 @@ import type { SalesOverview } from '../application/getSalesOverview'
 import type { SalesBucket } from '../domain/salesSummary'
 import type { Granularity } from './stores/salesStore'
 
-const change = (now: number | null, before: number | null | undefined) =>
-  now === null || !before ? null : (now - before) / before
-
 export const selectedSeller = (overview: SalesOverview) =>
   overview.sellers.find((seller) => seller.code === overview.sellerCode) ?? null
 
-export const comparedTo = (overview: SalesOverview) => formatMonth(previousPeriod(overview.period))
+export const comparedTo = (overview: SalesOverview) => formatPreviousMonth(overview.period)
 
 /** O que a tela e o PDF mostram do Comercial: um lugar só para os rótulos e formatos. */
 export function salesIndicators(overview: SalesOverview): StatIndicator[] {
@@ -63,14 +69,11 @@ export function salesIndicators(overview: SalesOverview): StatIndicator[] {
   ]
 }
 
-const shortDay = (date: string) =>
-  new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' }).format(new Date(`${date}T12:00`))
-
 export const bucketsOf = (overview: SalesOverview, granularity: Granularity) =>
   granularity === 'day' ? overview.daily : overview.weekly
 
 export const bucketLabel = (bucket: SalesBucket, granularity: Granularity) =>
-  granularity === 'day' ? formatLongDate(bucket.start) : `Semana de ${shortDay(bucket.start)} a ${shortDay(bucket.end)}`
+  granularity === 'day' ? formatLongDate(bucket.start) : `Semana de ${formatShortDay(bucket.start)} a ${formatShortDay(bucket.end)}`
 
 export const trendColumns = (overview: SalesOverview, granularity: Granularity): ColumnDatum[] =>
   bucketsOf(overview, granularity).map((bucket) => ({

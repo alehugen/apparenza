@@ -1,15 +1,13 @@
-import { periodKey, previousPeriod } from '@/shared/domain/period'
-import { formatInteger, formatLongDate, formatMonth, formatPercent } from '@/shared/lib/format'
+import { periodKey, type Period } from '@/shared/domain/period'
+import { change } from '@/shared/domain/ratio'
+import { formatInteger, formatLongDate, formatMonth, formatPercent, formatPreviousMonth } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { MeterRow } from '@/shared/ui/meter-list'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
 import type { LabOverview } from '../application/production'
 
-const change = (now: number | null, before: number | null | undefined) =>
-  now === null || !before ? null : (now - before) / before
-
-export const labComparedTo = (overview: LabOverview) => formatMonth(previousPeriod(overview.period))
+export const labComparedTo = (overview: LabOverview) => formatPreviousMonth(overview.period)
 
 export function labIndicators({ summary, previous }: LabOverview): StatIndicator[] {
   return [
@@ -95,4 +93,4 @@ export function labReport(overview: LabOverview, { generatedAt = new Date(), dem
   }
 }
 
-export const labReportFilename = (overview: LabOverview) => `producao-${periodKey(overview.period)}.pdf`
+export const labReportFilename = (period: Period) => `producao-${periodKey(period)}.pdf`

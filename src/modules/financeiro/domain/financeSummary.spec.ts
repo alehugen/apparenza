@@ -1,4 +1,4 @@
-import { change, composition, markup, revenueByChannel, revenueByDay, summarize } from './financeSummary'
+import { composition, markup, revenueByChannel, revenueByDay, summarize } from './financeSummary'
 import type { SaleItem } from './saleItem'
 
 const item = (overrides: Partial<SaleItem>): SaleItem => ({
@@ -93,16 +93,5 @@ describe('composition', () => {
     const parts = composition(summarize([item({ price: 50, cost: 40, fixedCost: 73, additional: 5 })]))
 
     expect(parts.find((p) => p.key === 'netMargin')?.value).toBe(0)
-  })
-})
-
-describe('change', () => {
-  it('calcula a variação relativa', () => {
-    expect(change(110, 100)).toBeCloseTo(0.1)
-  })
-
-  it('não existe sem base de comparação', () => {
-    expect(change(110, 0)).toBeNull()
-    expect(change(110, null)).toBeNull()
   })
 })

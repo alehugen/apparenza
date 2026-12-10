@@ -1,5 +1,5 @@
 import type { CsvCell } from '@/shared/lib/csv'
-import { formatInteger } from '@/shared/lib/format'
+import { formatDate, formatInteger, plural } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
 import type { MeterRow } from '@/shared/ui/meter-list'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
@@ -16,8 +16,6 @@ export const severityLabels: Record<StockSeverity, string> = {
 /** Horizonte do medidor de capacidade: 30 dias de produção enchem a barra. */
 const CAPACITY_HORIZON_DAYS = 30
 
-const toBrazilianDate = (key: string) => key.split('-').reverse().join('/')
-const plural = (count: number, one: string, many: string) => `${formatInteger(count)} ${count === 1 ? one : many}`
 
 export function formatQuantity(value: number, unit: string) {
   return `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${unit}`
@@ -107,7 +105,7 @@ export function stockCsv(items: ItemAnalysis[]): CsvCell[][] {
       row.coverageDays === null ? '' : round(row.coverageDays),
       row.item.minimum,
       row.item.leadTimeDays,
-      row.nextExpiry ? toBrazilianDate(row.nextExpiry.expiry) : '',
+      row.nextExpiry ? formatDate(row.nextExpiry.expiry) : '',
     ]),
   ]
 }
@@ -122,7 +120,7 @@ export function stockReport(
 ): PdfReport {
   return {
     title: 'Estoque do laboratório',
-    subtitle: `Posição de ${toBrazilianDate(position.today)}, ${filters}`,
+    subtitle: `Posição de ${formatDate(position.today)}, ${filters}`,
     generatedAt,
     demo,
     sections: [
@@ -144,7 +142,7 @@ export function stockReport(
           formatQuantity(row.item.quantity, row.item.unit),
           consumptionLabel(row),
           coverageLabel(row.coverageDays),
-          row.nextExpiry ? toBrazilianDate(row.nextExpiry.expiry) : '—',
+          row.nextExpiry ? formatDate(row.nextExpiry.expiry) : '—',
         ]),
       },
       {
@@ -155,7 +153,7 @@ export function stockReport(
         body: position.expiring.map((entry) => [
           entry.item.name,
           entry.lot.lot,
-          toBrazilianDate(entry.lot.expiry),
+          formatDate(entry.lot.expiry),
           formatQuantity(entry.lot.quantity, entry.item.unit),
           expiryLabel(entry.daysLeft),
         ]),

@@ -10,7 +10,7 @@ import {
 } from '@phosphor-icons/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { downloadCsv, toCsv } from '@/shared/lib/csv'
-import { formatCurrency, formatInteger, formatLongDate, formatPercent } from '@/shared/lib/format'
+import { capitalize, formatCurrency, formatInteger, formatLongDate, formatPercent } from '@/shared/lib/format'
 import { exportReportPdf } from '@/shared/lib/pdf'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
@@ -83,8 +83,6 @@ async function showOverdue() {
   await nextTick()
   agendaSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 function exportCsv() {
   if (!schedule.value) return

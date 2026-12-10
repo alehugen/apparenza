@@ -1,58 +1,64 @@
-import { periodKey, previousPeriod, type Period } from '@/shared/domain/period'
-import { formatCurrency, formatInteger, formatLongDate, formatMonth, formatMultiplier, formatPercent } from '@/shared/lib/format'
+import { periodKey, type Period } from '@/shared/domain/period'
+import { change } from '@/shared/domain/ratio'
+import {
+  formatCurrency,
+  formatInteger,
+  formatLongDate,
+  formatMonth,
+  formatMultiplier,
+  formatPercent,
+  formatPreviousMonth,
+} from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
 import type { SegmentedBarPart } from '@/shared/ui/segmented-bar'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
 import type { FinanceOverview } from '../application/getFinanceOverview'
-import { change } from '../domain/financeSummary'
 import { compositionLabels } from './compositionLabels'
 
 /** O que a tela e o PDF mostram do Financeiro: um lugar só para os rótulos e formatos. */
 export function financeIndicators({ summary, previous }: FinanceOverview): StatIndicator[] {
-  const changeOf = (now: number | null, before: number | null | undefined) =>
-    now === null || before == null ? null : change(now, before)
   return [
     {
       label: 'Faturamento',
       value: formatCurrency(summary.revenue),
       caption: `${formatInteger(summary.sales)} vendas e ${formatInteger(summary.items)} itens (${formatInteger(summary.formulas)} fórmulas)`,
-      change: changeOf(summary.revenue, previous?.revenue),
+      change: change(summary.revenue, previous?.revenue),
       higherIsBetter: true,
     },
     {
       label: 'Markup',
       value: summary.markup !== null ? formatMultiplier(summary.markup) : '—',
       caption: 'Venda ÷ custo de matéria-prima',
-      change: changeOf(summary.markup, previous?.markup),
+      change: change(summary.markup, previous?.markup),
       higherIsBetter: true,
     },
     {
       label: 'Margem líquida',
       value: formatCurrency(summary.netMargin, { compact: true }),
       caption: summary.netMarginRate !== null ? `${formatPercent(summary.netMarginRate)} do faturamento` : undefined,
-      change: changeOf(summary.netMargin, previous?.netMargin),
+      change: change(summary.netMargin, previous?.netMargin),
       higherIsBetter: true,
     },
     {
       label: 'Custo de matéria-prima',
       value: formatCurrency(summary.cost, { compact: true }),
       caption: summary.revenue > 0 ? `${formatPercent(summary.cost / summary.revenue)} do faturamento` : undefined,
-      change: changeOf(summary.cost, previous?.cost),
+      change: change(summary.cost, previous?.cost),
       higherIsBetter: false,
     },
     {
       label: 'Ticket médio',
       value: summary.averageTicket !== null ? formatCurrency(summary.averageTicket) : '—',
       caption: 'Faturamento ÷ vendas',
-      change: changeOf(summary.averageTicket, previous?.averageTicket),
+      change: change(summary.averageTicket, previous?.averageTicket),
       higherIsBetter: true,
     },
   ]
 }
 
-export const comparedTo = (overview: FinanceOverview) => formatMonth(previousPeriod(overview.period))
+export const comparedTo = (overview: FinanceOverview) => formatPreviousMonth(overview.period)
 
 export const formatAxisCurrency = (value: number) => formatCurrency(value, { compact: true })
 

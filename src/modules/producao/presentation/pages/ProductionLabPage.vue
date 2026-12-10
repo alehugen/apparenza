@@ -35,7 +35,7 @@ async function exportPdf() {
   if (!overview.value) return
   exporting.value = true
   try {
-    await exportReportPdf(labReport(overview.value, { demo: isProductionDemo }), labReportFilename(overview.value))
+    await exportReportPdf(labReport(overview.value, { demo: isProductionDemo }), labReportFilename(overview.value.period))
   } finally {
     exporting.value = false
   }

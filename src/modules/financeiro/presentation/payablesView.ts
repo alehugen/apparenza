@@ -1,6 +1,6 @@
 import { daysBetween } from '@/shared/domain/date'
 import type { CsvCell } from '@/shared/lib/csv'
-import { formatCurrency, formatInteger, formatPercent } from '@/shared/lib/format'
+import { formatCurrency, formatDate, formatPercent, formatShortDay, plural } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
 import type { ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
@@ -25,11 +25,7 @@ const ACCOUNT_COLORS: Record<string, ChartColor> = {
   Impostos: 'chart-4',
 }
 
-const plural = (count: number, one: string, many: string) => `${formatInteger(count)} ${count === 1 ? one : many}`
 const installments = (count: number) => plural(count, 'parcela', 'parcelas')
-const toBrazilianDate = (key: string) => key.split('-').reverse().join('/')
-const shortDay = (key: string) =>
-  new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' }).format(new Date(`${key}T12:00`))
 
 export function payablesIndicators({ summary }: PaymentSchedule): StatIndicator[] {
   const item = (label: string, amount: number, caption: string, compact = true): StatIndicator => ({
@@ -67,7 +63,7 @@ export const weeklyColumns = ({ weekly }: PaymentSchedule): ColumnDatum[] =>
     tick: `${Number(week.start.slice(8))}/${Number(week.start.slice(5, 7))}`,
     value: week.amount,
     title: week.count > 0 ? formatCurrency(week.amount) : 'Nada a pagar',
-    subtitle: `Semana de ${shortDay(week.start)} a ${shortDay(week.end)}`,
+    subtitle: `Semana de ${formatShortDay(week.start)} a ${formatShortDay(week.end)}`,
     detail: week.count > 0 ? installments(week.count) : undefined,
   }))
 
@@ -94,7 +90,7 @@ export function payablesCsv(schedule: PaymentSchedule): CsvCell[][] {
   return [
     ['Vencimento', 'Situação', 'Fornecedor', 'Conta', 'Filial', 'Fatura', 'Parcela', 'Valor (R$)', 'Observação'],
     ...agendaRows(schedule).map((payable) => [
-      toBrazilianDate(payable.dueDate),
+      formatDate(payable.dueDate),
       dueLabel(payable, schedule.today) || 'A vencer',
       payable.supplier,
       payable.account,
@@ -114,7 +110,7 @@ export function payablesReport(schedule: PaymentSchedule, { generatedAt = new Da
   return {
     title: 'Agenda de pagamentos',
     subtitle: [
-      `Posição de ${toBrazilianDate(schedule.today)}`,
+      `Posição de ${formatDate(schedule.today)}`,
       windowLabels[filters.window].toLowerCase(),
       filters.branch ?? 'todas as filiais',
       filters.account ?? 'todas as contas',
@@ -138,7 +134,7 @@ export function payablesReport(schedule: PaymentSchedule, { generatedAt = new Da
         head: ['Vencimento', 'Fornecedor', 'Conta', 'Filial', 'Fatura', 'Valor', 'Situação'],
         align: ['left', 'left', 'left', 'left', 'left', 'right', 'left'],
         body: agendaRows(schedule).map((payable) => [
-          toBrazilianDate(payable.dueDate),
+          formatDate(payable.dueDate),
           payable.supplier,
           payable.account,
           payable.branch,
