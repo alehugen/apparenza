@@ -10,6 +10,7 @@ import {
   formatShortDay,
 } from '@/shared/lib/format'
 import type { PdfReport } from '@/shared/lib/pdf'
+import type { TableModel } from '@/shared/lib/table'
 import { dayLabel, dayTicks, type ColumnDatum } from '@/shared/ui/column-chart'
 import type { RankedBarRow } from '@/shared/ui/ranked-bars'
 import type { StatIndicator } from '@/shared/ui/stat-tile'
@@ -102,6 +103,28 @@ export const sellerRows = (overview: SalesOverview): RankedBarRow[] =>
       .join(', '),
   }))
 
+export const bucketTable = (overview: SalesOverview, granularity: Granularity): TableModel => ({
+  head: [granularity === 'day' ? 'Dia' : 'Semana', 'Vendas', 'Faturamento'],
+  align: ['left', 'right', 'right'],
+  body: bucketsOf(overview, granularity).map((bucket) => [
+    bucketLabel(bucket, granularity),
+    formatInteger(bucket.sales),
+    formatCurrency(bucket.revenue),
+  ]),
+})
+
+export const sellerTable = (overview: SalesOverview): TableModel => ({
+  head: ['Vendedor', 'Vendas', 'Faturamento', 'Ticket médio', 'Canceladas'],
+  align: ['left', 'right', 'right', 'right', 'right'],
+  body: overview.sellers.map((item) => [
+    item.name,
+    formatInteger(item.sales),
+    formatCurrency(item.revenue),
+    item.averageTicket !== null ? formatCurrency(item.averageTicket) : '—',
+    formatInteger(item.cancelled.sales),
+  ]),
+})
+
 export function salesReport(
   overview: SalesOverview,
   { granularity = 'day' as Granularity, generatedAt = new Date(), demo = false } = {},
@@ -130,19 +153,7 @@ export function salesReport(
         formatAxis: formatInteger,
       },
       { kind: 'bars', title: 'Vendas por vendedor', rows: sellerRows(overview) },
-      {
-        kind: 'table',
-        title: 'Vendedores em detalhe',
-        head: ['Vendedor', 'Vendas', 'Faturamento', 'Ticket médio', 'Canceladas'],
-        align: ['left', 'right', 'right', 'right', 'right'],
-        body: overview.sellers.map((item) => [
-          item.name,
-          formatInteger(item.sales),
-          formatCurrency(item.revenue),
-          item.averageTicket !== null ? formatCurrency(item.averageTicket) : '—',
-          formatInteger(item.cancelled.sales),
-        ]),
-      },
+      { kind: 'table', title: 'Vendedores em detalhe', ...sellerTable(overview) },
     ],
   }
 }
